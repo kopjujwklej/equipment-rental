@@ -25,17 +25,10 @@ import { dzisiaj, etykietaKategorii, etykietaStanu } from "@/lib/etykiety";
 
 const HISTORIA_PAGE_SIZE = 5;
 
-// Wynik żądania razem z kluczem zapytania, dla którego przyszedł. Gdy klucz wyniku różni się
+// Wynik żądań razem z kluczem zapytania, dla którego przyszedł. Gdy klucz wyniku różni się
 // od bieżącego, dane są w trakcie ładowania (ten sam pomysł co na liście sprzętu).
-// status błędu jest potrzebny, żeby odróżnić 404 („nie ma takiego sprzętu”) od awarii.
-type Blad = { status: number; message: string };
-type WynikSprzetu = { key: string; sprzet?: SprzetDane; error?: Blad };
-type WynikHistorii = { key: string; lista?: Lista<Wypozyczenie>; error?: Blad };
-
-function toBlad(error: unknown): Blad {
-  if (error instanceof ApiError) return { status: error.status, message: error.message };
-  return { status: 0, message: "Nieoczekiwany błąd" };
-}
+// Błąd to zawsze ApiError (tak działa lib/api-client.ts) – jego status odróżnia 404 od awarii.
+type Wynik = { key: string; sprzet?: SprzetDane; historia?: Lista<Wypozyczenie>; error?: ApiError };
 
 export default function SprzetSzczegoly({ id }: { id: string }) {
   const router = useRouter();
@@ -46,8 +39,8 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
   const sprzetId = Number(id);
   const poprawneId = Number.isInteger(sprzetId) && sprzetId > 0;
 
-  const [sprzetWynik, setSprzetWynik] = useState<WynikSprzetu | null>(null);
-  const [historiaWynik, setHistoriaWynik] = useState<WynikHistorii | null>(null);
+  const [wynik, setWynik] = useState<Wynik | null>(null);
+  // Strona historii jest w stanie komponentu, a nie w URL – to szczegół widoku, nie filtr.
   const [historiaPage, setHistoriaPage] = useState(1);
   // Zwiększenie licznika = pobierz wszystko jeszcze raz (po zwrocie, po błędzie, „Spróbuj ponownie”).
   const [reloadKey, setReloadKey] = useState(0);
@@ -60,46 +53,30 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
   // Po udanym usunięciu przechodzimy na listę dopiero, gdy modal się zamknie (patrz handleModalClose).
   const redirectAfterClose = useRef(false);
 
-  const sprzetKey = `${id}#${reloadKey}`;
-  const historiaKey = `${id}#${historiaPage}#${reloadKey}`;
-  const sprzetLoading = sprzetWynik?.key !== sprzetKey;
-  const historiaLoading = historiaWynik?.key !== historiaKey;
+  const requestKey = `${id}#${historiaPage}#${reloadKey}`;
+  const loading = wynik?.key !== requestKey;
 
-  // Szczegóły sprzętu. Flaga ignore chroni przed nadpisaniem nowszych danych starszą odpowiedzią.
-  // Źródło: https://react.dev/learn/synchronizing-with-effects#fetching-data
+  // Szczegóły i historia (API sortuje od najnowszych) pobierane równolegle przez Promise.all –
+  // jeden wynik, jeden stan ładowania. Flaga ignore chroni przed nadpisaniem nowszych danych
+  // starszą odpowiedzią. Źródło: https://react.dev/learn/synchronizing-with-effects#fetching-data
   useEffect(() => {
     if (!poprawneId) return;
     let ignore = false;
-    getSprzet(sprzetId).then(
-      (sprzet) => {
-        if (!ignore) setSprzetWynik({ key: sprzetKey, sprzet });
+    Promise.all([
+      getSprzet(sprzetId),
+      getWypozyczenia({ sprzetId, page: historiaPage, pageSize: HISTORIA_PAGE_SIZE }),
+    ]).then(
+      ([sprzet, historia]) => {
+        if (!ignore) setWynik({ key: requestKey, sprzet, historia });
       },
-      (error) => {
-        if (!ignore) setSprzetWynik({ key: sprzetKey, error: toBlad(error) });
+      (error: ApiError) => {
+        if (!ignore) setWynik({ key: requestKey, error });
       },
     );
     return () => {
       ignore = true;
     };
-  }, [poprawneId, sprzetId, sprzetKey]);
-
-  // Historia wypożyczeń – osobne żądanie z własnym stronicowaniem (API sortuje od najnowszych).
-  // Strona historii jest w stanie komponentu, a nie w URL – to szczegół widoku, nie filtr.
-  useEffect(() => {
-    if (!poprawneId) return;
-    let ignore = false;
-    getWypozyczenia({ sprzetId, page: historiaPage, pageSize: HISTORIA_PAGE_SIZE }).then(
-      (lista) => {
-        if (!ignore) setHistoriaWynik({ key: historiaKey, lista });
-      },
-      (error) => {
-        if (!ignore) setHistoriaWynik({ key: historiaKey, error: toBlad(error) });
-      },
-    );
-    return () => {
-      ignore = true;
-    };
-  }, [poprawneId, sprzetId, historiaPage, historiaKey]);
+  }, [poprawneId, sprzetId, historiaPage, requestKey]);
 
   // useCallback, bo ConfirmModal ma onClose w zależnościach swojego efektu.
   // Wywoływane po zamknięciu modala (także po animacji) – dopiero wtedy bezpiecznie zmieniamy
@@ -124,7 +101,7 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
       if (error instanceof ApiError && error.status === 409) {
         setDeleteError(error.message);
       } else {
-        showToast(toBlad(error).message, "danger");
+        showToast((error as ApiError).message, "danger");
       }
     } finally {
       setBusy(false);
@@ -138,7 +115,7 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
       await zwrocWypozyczenie(wypozyczenieId, dzisiaj());
       showToast("Zarejestrowano zwrot");
     } catch (error) {
-      showToast(toBlad(error).message, "danger");
+      showToast((error as ApiError).message, "danger");
     } finally {
       setBusy(false);
       setConfirm(null);
@@ -148,22 +125,15 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
     }
   }
 
-  // Zawartość karty „Historia” – funkcja z if-ami zamiast zagnieżdżonych operatorów ?:.
-  // Ten sam schemat stanów co na liście sprzętu: ładowanie / błąd / pusto / tabela.
-  function renderHistoria() {
-    if (!historiaWynik || (historiaLoading && !historiaWynik.lista)) return <LoadingSpinner label="Ładowanie historii…" />;
-
-    if (historiaWynik.error) {
-      return <ErrorAlert message={historiaWynik.error.message} onRetry={() => setReloadKey((k) => k + 1)} />;
-    }
-
-    const lista = historiaWynik.lista!;
+  // Zawartość karty „Historia”. Ładowanie i błąd obsługuje już cała strona niżej.
+  function renderHistoria(lista: Lista<Wypozyczenie>) {
     if (lista.total === 0) {
       return <EmptyState title="Brak wypożyczeń" message="Ten sprzęt nie był jeszcze wypożyczany." />;
     }
 
+    // Przy zmianie strony historii poprzednia tabela zostaje (przygaszona) do czasu odpowiedzi.
     return (
-      <div aria-busy={historiaLoading} className={historiaLoading ? "opacity-50" : undefined}>
+      <div aria-busy={loading} className={loading ? "opacity-50" : undefined}>
         <div className="table-responsive">
           <table className="table table-sm align-middle mb-3">
             <caption className="visually-hidden">Historia wypożyczeń, od najnowszych</caption>
@@ -198,7 +168,7 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
 
   // ---------- Stany: nie znaleziono / ładowanie / błąd ----------
 
-  if (!poprawneId || sprzetWynik?.error?.status === 404) {
+  if (!poprawneId || wynik?.error?.status === 404) {
     return (
       <div className="text-center border rounded bg-body py-5 px-3">
         <h1 className="h4 mb-2">Nie znaleziono sprzętu</h1>
@@ -212,13 +182,14 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
 
   // Spinner tylko, gdy nie mamy jeszcze żadnych danych. Przy odświeżeniu po akcji zostawiamy
   // poprzednie dane na ekranie, żeby strona nie mrugała.
-  if (!sprzetWynik || (sprzetLoading && !sprzetWynik.sprzet)) return <LoadingSpinner />;
+  if (!wynik || (loading && !wynik.sprzet)) return <LoadingSpinner />;
 
-  if (sprzetWynik.error) {
-    return <ErrorAlert message={sprzetWynik.error.message} onRetry={() => setReloadKey((k) => k + 1)} />;
+  if (wynik.error) {
+    return <ErrorAlert message={wynik.error.message} onRetry={() => setReloadKey((k) => k + 1)} />;
   }
 
-  const s = sprzetWynik.sprzet!;
+  const s = wynik.sprzet!;
+  const historia = wynik.historia!;
   const aktywne = s.aktywne_wypozyczenie;
 
   // Dlaczego nie można wypożyczyć – pokazane obok wyłączonego przycisku.
@@ -362,7 +333,7 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
                 Historia wypożyczeń
               </h2>
             </div>
-            <div className="card-body">{renderHistoria()}</div>
+            <div className="card-body">{renderHistoria(historia)}</div>
           </section>
         </div>
       </div>
@@ -375,7 +346,6 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
             Czy na pewno usunąć <strong>{s.nazwa}</strong>? Tej operacji nie można cofnąć.
           </>
         }
-        confirmLabel="Usuń"
         busy={busy}
         onConfirm={handleDelete}
         onClose={handleModalClose}

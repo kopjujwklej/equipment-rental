@@ -61,17 +61,9 @@ export default function SprzetLista() {
     // nie może nadpisać nowszej (wyścig żądań).
     // Źródło: https://react.dev/learn/synchronizing-with-effects#fetching-data
     let ignore = false;
-    const f = readFilters(new URLSearchParams(searchParams.toString()));
-    const query: SprzetQuery = {
-      q: f.q,
-      kategoria: f.kategoria,
-      stan: f.stan,
-      dostepny: f.dostepny as SprzetQuery["dostepny"],
-      sort: f.sort,
-      page: f.page,
-      pageSize: PAGE_SIZE,
-    };
-    getSprzetList(query).then(
+    const f = readFilters(searchParams);
+    // readFilters gwarantuje, że dostepny to "true", "false" albo "" – rzutowanie tylko informuje o tym TypeScript.
+    getSprzetList({ ...f, dostepny: f.dostepny as SprzetQuery["dostepny"], pageSize: PAGE_SIZE }).then(
       (lista) => {
         if (!ignore) setWynik({ key: requestKey, lista });
       },
@@ -105,8 +97,9 @@ export default function SprzetLista() {
     [searchParams, router],
   );
 
+  // useCallback tylko tu: FilterBar ma onSearchChange w zależnościach efektu debounce –
+  // nowa funkcja przy każdym renderze restartowałaby odliczanie 300 ms.
   const handleSearchChange = useCallback((q: string) => updateUrl({ q }), [updateUrl]);
-  const handleFilterChange = useCallback((key: FilterKey, value: string) => updateUrl({ [key]: value }), [updateUrl]);
 
   // Czyści filtry, ale zostawia wybrane sortowanie.
   function clearFilters() {
@@ -244,7 +237,7 @@ export default function SprzetLista() {
         search={search}
         onSearchInput={setSearch}
         onSearchChange={handleSearchChange}
-        onChange={handleFilterChange}
+        onChange={(key: FilterKey, value) => updateUrl({ [key]: value })}
         onClear={clearFilters}
       />
       {renderContent()}
