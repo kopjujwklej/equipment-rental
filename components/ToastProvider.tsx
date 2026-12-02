@@ -52,8 +52,9 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      {/* Prawy dolny róg; z-index nad modalem (1055), żeby toast było widać także przy otwartym oknie. */}
-      <div className="toast-container position-fixed bottom-0 end-0 p-3" style={{ zIndex: 1090 }}>
+      {/* Prawy dolny róg. Bootstrap sam daje .toast-container z-index 1090 – wyżej niż modal (1055),
+          więc toast widać także przy otwartym oknie. */}
+      <div className="toast-container position-fixed bottom-0 end-0 p-3">
         {toasts.map((toast) => (
           <ToastItem key={toast.id} toast={toast} onHidden={removeToast} />
         ))}
@@ -86,10 +87,10 @@ function ToastItem({ toast, onHidden }: { toast: ToastData; onHidden: (id: numbe
     <div
       ref={toastRef}
       className={`toast align-items-center text-bg-${toast.variant} border-0`}
-      // Wg dokumentacji Bootstrapa: błąd ogłaszany od razu (alert/assertive), sukces grzecznie
-      // (status/polite) – czytnik dokończy bieżące zdanie. Focus NIE przechodzi na toast.
+      // role="alert" oznacza w ARIA aria-live="assertive" (błąd ogłaszany od razu), a role="status"
+      // – aria-live="polite" (czytnik dokończy bieżące zdanie), więc aria-live nie trzeba dopisywać.
+      // Focus NIE przechodzi na toast. https://www.w3.org/TR/wai-aria-1.2/#alert
       role={isError ? "alert" : "status"}
-      aria-live={isError ? "assertive" : "polite"}
       aria-atomic="true"
     >
       <div className="d-flex">
