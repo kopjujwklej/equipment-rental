@@ -1,9 +1,11 @@
-// Tymczasowa strona startowa – w części 2 zostanie zastąpiona pulpitem.
+// Tymczasowa strona startowa – właściwy pulpit powstanie w zadaniu 2.6.
 export default function Home() {
   return (
-    <main style={{ padding: "2rem", fontFamily: "system-ui, sans-serif" }}>
-      <h1>Wypożyczalnia sprzętu koła naukowego</h1>
-      <p>Projekt działa. Następny krok: część 1 – API REST (docs/PROMPTS.md).</p>
-    </main>
+    <>
+      <h1 className="h3 mb-3">Pulpit</h1>
+      <p className="text-body-secondary">
+        Tu pojawią się statystyki sprzętu i lista przeterminowanych wypożyczeń.
+      </p>
+    </>
   );
 }
