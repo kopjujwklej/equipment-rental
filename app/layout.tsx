@@ -13,7 +13,6 @@ export const metadata: Metadata = {
     template: "%s | Wypożyczalnia sprzętu",
   },
   description: "Ewidencja sprzętu koła naukowego oraz rejestr wydań i zwrotów",
-  applicationName: "Wypożyczalnia sprzętu",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
