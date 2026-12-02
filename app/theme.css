@@ -66,6 +66,31 @@
 }
 
 /*
+ * Reakcja przycisku na naciśnięcie: lekkie zmniejszenie (0.97) potwierdza, że kliknięcie
+ * „dotarło”. Animujemy tylko transform (tani dla przeglądarki), krótko (160 ms).
+ * Wyłączone przy prefers-reduced-motion i dla przycisków zablokowanych.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition-property: color, background-color, border-color, box-shadow, transform;
+    transition-duration: 0.15s, 0.15s, 0.15s, 0.15s, 160ms;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/*
+ * Karta sprzętu na telefonie (cała klikalna dzięki stretched-link): obwódka w kolorze motywu
+ * po najechaniu. Tylko dla myszy – na ekranie dotykowym :hover „przykleja się” po stuknięciu.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .sprzet-karta:hover {
+    border-color: var(--bs-primary);
+  }
+}
+
+/*
  * LoadingSpinner: pojawia się dopiero po 300 ms. Przy szybkiej odpowiedzi API spinner nie zdąży
  * „mignąć”, co wyglądałoby jak usterka. "both" = przed startem animacji obowiązuje opacity 0.
  * Animujemy tylko opacity (bez ruchu), więc nie przeszkadza to osobom z prefers-reduced-motion.
