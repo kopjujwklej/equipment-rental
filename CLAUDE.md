@@ -73,3 +73,33 @@ trzeba go `await`ować. W Next.js 16 `next lint` nie istnieje (używamy `eslint 
 a `middleware.ts` zastąpiono plikiem `proxy.ts`.
 `better-sqlite3` działa tylko w środowisku Node.js – route handlery z bazą muszą mieć
 `export const runtime = 'nodejs'` (lub domyślny runtime Node).
+
+## Praca nad UI / UX
+
+Obecnie projekt nie jest na etapie UI. Gdy w przyszłości zadanie będzie dotyczyć interfejsu
+(projekt widoków, komponenty, layout, stylowanie, animacje, landing page, redesign),
+użyj zainstalowanych skilli w tej kolejności:
+
+1. **brandkit** – ustal lub wczytaj identyfikację marki (kolory, typografia, ton, logo).
+   To źródło prawdy dla pozostałych kroków.
+2. **ui-ux-pro-max** – na tej podstawie zaprojektuj design system i layout: komponenty,
+   spacing, hierarchia, responsywność, dostępność.
+3. **emil:emil-design-eng** – dopracuj interakcje i detale: animacje, przejścia, stany hover/focus,
+   mikrointerakcje. W zależności od zadania sięgnij też po pozostałe skille `emil:*`:
+   - `emil:animate` – budowa nowej animacji od zera,
+   - `emil:choreograph` – kilka elementów animowanych razem (stagger, sekwencje),
+   - `emil:gestures` – przeciąganie, swipe, panele wysuwane,
+   - `emil:apple-design` – płynny, „fizyczny” ruch i detale w stylu Apple,
+   - `emil:mobile-native` – dopracowanie zachowania na telefonie,
+   - `emil:animation-performance` – animacje, które gubią klatki,
+   - `emil:fix-layout-shift` – przeskakująca treść przy ładowaniu (CLS),
+   - `emil:break-ui` – test komponentu na skrajnych danych,
+   - `emil:find-animation-opportunities` – gdzie warto dodać ruch (tylko propozycje),
+   - `emil:improve-animations` – audyt i plan poprawek istniejących animacji,
+   - `emil:remove-animations` – usuwanie zbędnego ruchu,
+   - `emil:animation-vocabulary` – nazwa efektu na podstawie opisu.
+
+Zasady:
+- Nie używaj tych skilli przy zadaniach niezwiązanych z UI (backend, logika, baza danych, testy).
+- Przy pierwszym zadaniu UI napisz krótko, co wziąłeś z każdego skilla, zanim zaczniesz pisać kod.
+- Jeśli któregoś skilla nie widzisz, powiedz to od razu, zamiast go pominąć.
