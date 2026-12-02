@@ -4,6 +4,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "./theme.css";
 import BootstrapClient from "@/components/BootstrapClient";
 import Navbar from "@/components/Navbar";
+import ToastProvider from "@/components/ToastProvider";
 
 // Eksport metadata działa tylko w komponentach serwerowych – layout nim jest (brak "use client").
 // template pozwala podstronom podać sam tytuł, np. "Sprzęt" → "Sprzęt | Wypożyczalnia sprzętu".
@@ -23,10 +24,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a className="visually-hidden-focusable" href="#tresc">
           Przejdź do treści
         </a>
-        <Navbar />
-        <main id="tresc" className="container py-4">
-          {children}
-        </main>
+        {/* ToastProvider jest komponentem klienckim, ale layout zostaje serwerowy:
+            children przekazane z serwera są renderowane na serwerze mimo to. */}
+        <ToastProvider>
+          <Navbar />
+          <main id="tresc" className="container py-4">
+            {children}
+          </main>
+        </ToastProvider>
         <BootstrapClient />
       </body>
     </html>

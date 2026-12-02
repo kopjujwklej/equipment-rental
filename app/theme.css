@@ -40,6 +40,16 @@
   --bs-btn-focus-shadow-rgb: 65, 105, 141;
 }
 
+/*
+ * Stronicowanie: tak jak przyciski ma własne zmienne z wpisanym na sztywno niebieskim.
+ * Źródło: https://getbootstrap.com/docs/5.3/components/pagination/#variables
+ */
+.pagination {
+  --bs-pagination-active-bg: #1f4e79;
+  --bs-pagination-active-border-color: #1f4e79;
+  --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(31, 78, 121, 0.35);
+}
+
 /* Navbar: bardziej czytelne nieaktywne linki niż domyślne (białe 55%). */
 .navbar[data-bs-theme="dark"] {
   --bs-navbar-color: rgba(255, 255, 255, 0.8);
@@ -53,4 +63,19 @@
  */
 .navbar .nav-link.active {
   box-shadow: inset 0 -2px 0 currentColor;
+}
+
+/*
+ * LoadingSpinner: pojawia się dopiero po 300 ms. Przy szybkiej odpowiedzi API spinner nie zdąży
+ * „mignąć”, co wyglądałoby jak usterka. "both" = przed startem animacji obowiązuje opacity 0.
+ * Animujemy tylko opacity (bez ruchu), więc nie przeszkadza to osobom z prefers-reduced-motion.
+ */
+.loading-delayed {
+  animation: pojawienie 200ms ease-out 300ms both;
+}
+
+@keyframes pojawienie {
+  from {
+    opacity: 0;
+  }
 }
