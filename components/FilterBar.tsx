@@ -153,8 +153,9 @@ export default function FilterBar({ values, search, onSearchInput, onSearchChang
       {/* Bez aktywnych filtrów przycisk jest niewidoczny (klasa invisible = visibility: hidden),
           ale nadal zajmuje miejsce – lista pod spodem nie przeskakuje po wybraniu filtra.
           visibility: hidden ukrywa go też przed czytnikiem ekranu i klawiaturą. */}
-      <div className="mt-2 text-end">
-        <button type="button" className={maFiltry ? "btn btn-link btn-sm p-0" : "btn btn-link btn-sm p-0 invisible"} onClick={onClear}>
+      {/* px-0 py-1 zamiast p-0: przycisk ma ok. 30 px wysokości – WCAG 2.2 wymaga celu min. 24×24 px. */}
+      <div className="mt-1 text-end">
+        <button type="button" className={maFiltry ? "btn btn-link btn-sm px-0 py-1" : "btn btn-link btn-sm px-0 py-1 invisible"} onClick={onClear}>
           Wyczyść filtry
         </button>
       </div>

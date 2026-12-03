@@ -334,10 +334,11 @@ export default function WypozyczeniaLista() {
         </div>
         {/* invisible zamiast warunkowego renderowania – przycisk zajmuje miejsce zawsze,
             więc lista nie przeskakuje po wybraniu filtra (jak w FilterBar). */}
-        <div className="mt-2 text-end">
+        {/* px-0 py-1: cel kliknięcia min. 24 px wysokości (WCAG 2.2), jak w FilterBar. */}
+        <div className="mt-1 text-end">
           <button
             type="button"
-            className={maFiltry ? "btn btn-link btn-sm p-0" : "btn btn-link btn-sm p-0 invisible"}
+            className={maFiltry ? "btn btn-link btn-sm px-0 py-1" : "btn btn-link btn-sm px-0 py-1 invisible"}
             onClick={clearFilters}
           >
             Wyczyść filtry

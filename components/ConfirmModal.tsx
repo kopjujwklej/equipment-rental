@@ -40,6 +40,8 @@ export default function ConfirmModal({
   const previousFocus = useRef<HTMLElement | null>(null);
   // useId daje unikalne id – kilka modali na stronie nie będzie miało tego samego.
   const titleId = useId();
+  // aria-describedby: czytnik ekranu po otwarciu odczyta nie tylko tytuł, ale i treść pytania.
+  const messageId = useId();
 
   // Otwieranie i zamykanie po zmianie "show". import() zwraca już załadowany moduł
   // (ładuje go BootstrapClient), więc nie pobiera pliku drugi raz.
@@ -77,7 +79,7 @@ export default function ConfirmModal({
   }, [onClose]);
 
   return (
-    <div className="modal fade" ref={modalRef} tabIndex={-1} aria-labelledby={titleId} aria-hidden="true">
+    <div className="modal fade" ref={modalRef} tabIndex={-1} aria-labelledby={titleId} aria-describedby={messageId} aria-hidden="true">
       <div className="modal-dialog modal-dialog-centered">
         <div className="modal-content">
           <div className="modal-header">
@@ -86,7 +88,9 @@ export default function ConfirmModal({
             </h2>
             <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Zamknij" disabled={busy} />
           </div>
-          <div className="modal-body">{message}</div>
+          <div className="modal-body" id={messageId}>
+            {message}
+          </div>
           <div className="modal-footer">
             <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal" disabled={busy}>
               Anuluj

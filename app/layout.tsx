@@ -18,7 +18,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pl">
+    // Bootstrap ustawia płynne przewijanie (scroll-behavior: smooth). data-scroll-behavior mówi Next.js,
+    // żeby wyłączał je na czas przejścia między stronami – nowa strona ma się pojawić od razu u góry,
+    // a nie „przewijać się” do niej. Źródło: node_modules/next/dist/docs/01-app/02-guides/upgrading/version-16.md
+    <html lang="pl" data-scroll-behavior="smooth">
       <body>
         {/* Link dla osób korzystających z klawiatury – widoczny dopiero po otrzymaniu focusa. */}
         <a className="visually-hidden-focusable" href="#tresc">
