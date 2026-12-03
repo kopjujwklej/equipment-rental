@@ -40,6 +40,19 @@
   --bs-btn-focus-shadow-rgb: 65, 105, 141;
 }
 
+/*
+ * Karty i list-group domyślnie biorą tło z --bs-body-bg, więc po zmianie tła strony zlewały się z nim.
+ * Klasa .bg-body (tabele, EmptyState) korzysta z --bs-body-bg-rgb, którego nie zmieniamy – jest biała.
+ * Ustawiamy biel także tutaj, żeby wszystkie „powierzchnie” wyglądały tak samo.
+ * https://getbootstrap.com/docs/5.3/components/card/#variables
+ */
+.card {
+  --bs-card-bg: #fff;
+}
+.list-group {
+  --bs-list-group-bg: #fff;
+}
+
 /* Obrysowany wariant („Zwróć”, „Wyczyść filtry”) – też ma własne zmienne z niebieskim. */
 .btn-outline-primary {
   --bs-btn-color: #1f4e79;
@@ -109,6 +122,51 @@
 @media (hover: hover) and (pointer: fine) {
   .sprzet-karta:hover {
     border-color: var(--bs-primary);
+  }
+}
+
+/*
+ * Kafelki pulpitu (app/Pulpit.tsx). Liczba duża, ale nie tak jak display-6 na telefonie,
+ * żeby dwa kafelki obok siebie mieściły się przy 375 px. tabular-nums: cyfry mają równą szerokość.
+ */
+.pulpit-liczba {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Cały kafelek jest linkiem (stretched-link), więc obwódkę focusa rysujemy na karcie –
+ * sama obwódka wokół krótkiego tekstu etykiety byłaby słabo widoczna. :focus-visible = tylko
+ * przy nawigacji klawiaturą, nie po kliknięciu myszą.
+ */
+.pulpit-kafelek:has(.stretched-link:focus-visible) {
+  box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+}
+.pulpit-kafelek .stretched-link:focus-visible {
+  outline: none;
+}
+
+/* Hover jak w kartach sprzętu – tylko dla myszy. */
+@media (hover: hover) and (pointer: fine) {
+  .pulpit-kafelek:hover {
+    border-color: var(--bs-primary);
+  }
+}
+
+/*
+ * Naciśnięcie kafelka: to samo lekkie zmniejszenie co przy przyciskach (0.98 – karta jest większa,
+ * więc wystarczy mniej). :active działa też na przodkach klikniętego linku.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .pulpit-kafelek {
+    transition:
+      border-color 0.15s,
+      transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .pulpit-kafelek:active {
+    transform: scale(0.98);
   }
 }
 
