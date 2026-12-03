@@ -40,6 +40,28 @@
   --bs-btn-focus-shadow-rgb: 65, 105, 141;
 }
 
+/* Obrysowany wariant („Zwróć”, „Wyczyść filtry”) – też ma własne zmienne z niebieskim. */
+.btn-outline-primary {
+  --bs-btn-color: #1f4e79;
+  --bs-btn-border-color: #1f4e79;
+  --bs-btn-hover-bg: #1f4e79;
+  --bs-btn-hover-border-color: #1f4e79;
+  --bs-btn-active-bg: #183e60;
+  --bs-btn-active-border-color: #183e60;
+  --bs-btn-disabled-color: #1f4e79;
+  --bs-btn-disabled-border-color: #1f4e79;
+  --bs-btn-focus-shadow-rgb: 31, 78, 121;
+}
+
+/*
+ * Ukryty podpis tabeli (<caption class="visually-hidden">) ma 1 px wysokości, a Bootstrap ustawia
+ * caption-side: bottom – podpis lądował POD tabelą i wystawał z .table-responsive (overflow: auto),
+ * przez co pojawiał się pionowy pasek przewijania. Na górze mieści się w ujemnym marginesie.
+ */
+.table-responsive caption.visually-hidden {
+  caption-side: top;
+}
+
 /*
  * Stronicowanie: tak jak przyciski ma własne zmienne z wpisanym na sztywno niebieskim.
  * Źródło: https://getbootstrap.com/docs/5.3/components/pagination/#variables

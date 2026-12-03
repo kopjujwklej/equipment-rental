@@ -235,7 +235,10 @@ export default function SprzetForm({ sprzet, wypozyczony = false }: Props) {
         </div>
       </div>
 
-      <div className="d-flex flex-wrap gap-2 mt-4">
+      {/* preventDefault na mousedown: pole nie traci focusu przed kliknięciem. Inaczej walidacja
+          przy opuszczeniu pola dokładała komunikat błędu, przyciski zjeżdżały w dół i puszczenie
+          myszy trafiało obok – kliknięcie „Zapisz” trzeba było powtarzać. Klawiatura bez zmian. */}
+      <div className="d-flex flex-wrap gap-2 mt-4" onMouseDown={(event) => event.preventDefault()}>
         <button type="submit" className="btn btn-primary" disabled={saving}>
           {saving && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
           {saving ? "Zapisywanie…" : sprzet ? "Zapisz zmiany" : "Dodaj sprzęt"}

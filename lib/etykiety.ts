@@ -38,11 +38,34 @@ export function etykietaStanu(stan: string): string {
   return STAN_ETYKIETY[stan as Stan] ?? stan;
 }
 
-// Dzisiejsza data LOKALNA jako YYYY-MM-DD. Nie toISOString() – ono podaje datę w UTC,
+// Data LOKALNA jako YYYY-MM-DD. Nie toISOString() – ono podaje datę w UTC,
 // więc w Polsce tuż po północy zwróciłoby jeszcze wczorajszy dzień.
-export function dzisiaj(): string {
-  const d = new Date();
+function formatDate(d: Date): string {
   const miesiac = String(d.getMonth() + 1).padStart(2, "0");
   const dzien = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${miesiac}-${dzien}`;
+}
+
+export function dzisiaj(): string {
+  return formatDate(new Date());
+}
+
+// Data przesunięta o "dni" dni, np. dodajDni("2026-12-28", 7) → "2027-01-04".
+// new Date(rok, miesiąc, dzień + n) sam przechodzi przez koniec miesiąca i roku.
+export function dodajDni(data: string, dni: number): string {
+  const [rok, miesiac, dzien] = data.split("-").map(Number);
+  return formatDate(new Date(rok, miesiac - 1, dzien + dni));
+}
+
+// Ile pełnych dni minęło od terminu do dziś (dla przeterminowanych wypożyczeń).
+// Date.UTC liczy bez stref czasowych, więc zmiana czasu letni/zimowy nie daje 0,96 dnia.
+export function dniPoTerminie(termin: string): number {
+  const [r1, m1, d1] = termin.split("-").map(Number);
+  const [r2, m2, d2] = dzisiaj().split("-").map(Number);
+  return Math.round((Date.UTC(r2, m2 - 1, d2) - Date.UTC(r1, m1 - 1, d1)) / 86_400_000);
+}
+
+// Polska odmiana: 1 dzień, 2 dni, 5 dni.
+export function dniTekst(n: number): string {
+  return n === 1 ? "1 dzień" : `${n} dni`;
 }

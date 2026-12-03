@@ -48,6 +48,9 @@ export const sprzetCreateSchema = sprzetUpdateSchema.extend({
 const osoba = z.string(WYMAGANE).trim().min(2, "Imię i nazwisko musi mieć od 2 do 100 znaków").max(100, "Imię i nazwisko musi mieć od 2 do 100 znaków");
 const email = z.string(WYMAGANE).trim().pipe(z.email("Niepoprawny adres e-mail"));
 
+// Eksport, bo formularz w UI sprawdza tę regułę także sam (patrz WypozyczenieForm).
+export const TERMIN_PRZED_WYDANIEM = "Termin zwrotu nie może być wcześniejszy niż data wydania";
+
 export const wypozyczenieCreateSchema = z
   .object({
     sprzet_id: z.number(WYMAGANE).int().positive("Wybierz sprzęt"),
@@ -60,7 +63,7 @@ export const wypozyczenieCreateSchema = z
   // Daty YYYY-MM-DD można porównywać jak napisy – kolejność alfabetyczna = chronologiczna.
   .refine((w) => w.termin_zwrotu >= w.data_wydania, {
     path: ["termin_zwrotu"],
-    error: "Termin zwrotu nie może być wcześniejszy niż data wydania",
+    error: TERMIN_PRZED_WYDANIEM,
   });
 
 // ---------- Parametry list (query string) ----------
