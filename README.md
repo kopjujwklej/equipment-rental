@@ -23,7 +23,7 @@ co jest dostępne i kto przekroczył termin zwrotu, oraz blokuje ponowne wydanie
 | Nazwa | Wersja | Kategoria | Rola w projekcie | Wykorzystane elementy |
 |---|---|---|---|---|
 | Next.js | 16.4.6 | A – aplikacja | aplikacja webowa i API REST | App Router, Route Handlers (`app/api/**/route.ts`), segmenty dynamiczne `[id]`, `NextResponse` |
-| Bootstrap | | B – UI | _(część 2)_ | |
+| Bootstrap | 5.3.9 | B – UI | wygląd i responsywność interfejsu | siatka (`row`/`col-*`), Navbar, karty, tabele (`table-responsive`), formularze z walidacją (`is-invalid`, `invalid-feedback`), odznaki, Modal, Toast, Pagination, placeholdery, klasy `d-none`/`d-md-block`, własny motyw przez zmienne `--bs-*` (`app/theme.css`), `bootstrap.bundle` (JS) |
 | Playwright | | C – testy | _(część 3)_ | |
 
 Biblioteki pomocnicze: `better-sqlite3` (baza SQLite), `zod` 4 (walidacja danych i parametrów).
@@ -144,10 +144,40 @@ ponowny zwrot → 409 `"To wypożyczenie zostało już zwrócone"`.
 > **Windows / Git Bash:** polskie znaki w `curl -d '...'` mogą zostać wysłane w złym kodowaniu.
 > Treść z polskimi znakami najlepiej zapisać w pliku UTF-8 i wysłać przez `--data-binary @plik.json`.
 
+### Strony aplikacji
+
+Interfejs pobiera i zmienia dane wyłącznie przez powyższe API (`fetch` w `lib/api-client.ts`).
+Każda strona obsługuje stan ładowania, błąd (z przyciskiem „Spróbuj ponownie”) i pustą listę.
+
+| Adres | Zawartość |
+|---|---|
+| `/` | **Pulpit** – kafelki z liczbą sprzętu, dostępnego sprzętu, wypożyczeń w terminie i przeterminowanych (kliknięcie otwiera przefiltrowaną listę) oraz lista przeterminowanych wypożyczeń z liczbą dni spóźnienia. |
+| `/sprzet` | **Lista sprzętu** – wyszukiwarka (z opóźnieniem 300 ms), filtry kategorii, stanu i dostępności, sortowanie, stronicowanie. Filtry są zapisane w adresie URL, więc link do przefiltrowanej listy można skopiować. Na komputerze tabela, na telefonie karty. |
+| `/sprzet/nowy` | **Dodawanie sprzętu** – formularz z walidacją przy opuszczeniu pola i przy wysyłce; błędy z API (np. zajęty numer seryjny) pokazane przy polach. |
+| `/sprzet/[id]` | **Szczegóły sprzętu** – dane, odznaki stanu i dostępności, aktywne wypożyczenie, historia wypożyczeń ze stronicowaniem. Przyciski Wypożycz / Zwróć / Edytuj / Usuń; zwrot i usunięcie wymagają potwierdzenia w oknie modalnym. |
+| `/sprzet/[id]/edycja` | **Edycja sprzętu** – ten sam formularz co przy dodawaniu, wypełniony aktualnymi danymi. |
+| `/wypozyczenia` | **Lista wypożyczeń** – filtr statusu, wyszukiwarka po osobie i e-mailu, stronicowanie; przeterminowane wyróżnione kolorem i tekstem; akcja „Zwróć” z potwierdzeniem. |
+| `/wypozyczenia/nowe` | **Wydanie sprzętu** – lista wyboru zawiera tylko dostępny sprzęt, `?sprzetId=` wybiera go wstępnie, domyślnie data wydania = dziś, termin zwrotu = dziś + 7 dni. |
+
+Nieistniejący adres pokazuje stronę „Nie znaleziono” (`app/not-found.tsx`), nieoczekiwany błąd – stronę
+błędu z przyciskiem ponowienia (`app/error.tsx`). Po każdej zmianie danych pojawia się komunikat (toast).
+
 ## 7. Bezpieczeństwo
 
 _(część 3 – wynik `npm audit` z komentarzem, zastosowane zabezpieczenia)_
 
 ## 8. Zrzuty ekranu
 
-_(część 2 – `docs/screenshots/`)_
+Zrzuty wykonane na danych z `npm run seed`.
+
+**Lista sprzętu** (1280 px)
+
+![Lista sprzętu z filtrami i odznakami dostępności](docs/screenshots/01-lista-sprzetu.png)
+
+**Szczegóły sprzętu** – aktywne wypożyczenie i historia (1280 px)
+
+![Szczegóły sprzętu z aktywnym wypożyczeniem i historią](docs/screenshots/02-szczegoly-sprzetu.png)
+
+**Pulpit na telefonie** (375 px)
+
+![Pulpit na telefonie: kafelki w dwóch kolumnach i lista przeterminowanych](docs/screenshots/03-pulpit-telefon.png)
