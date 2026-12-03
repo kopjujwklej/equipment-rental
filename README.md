@@ -28,6 +28,9 @@ co jest dostępne i kto przekroczył termin zwrotu, oraz blokuje ponowne wydanie
 
 Biblioteki pomocnicze: `better-sqlite3` (baza SQLite), `zod` 4 (walidacja danych i parametrów).
 
+Katalog `.claude/skills/` zawiera zewnętrzne skille do Claude Code (pomoc przy projektowaniu interfejsu).
+Nie są częścią kodu aplikacji i aplikacja ich nie uruchamia.
+
 ## 3. Wymagania
 
 - Node.js 20.9+ (zalecany 22, patrz `.nvmrc`)

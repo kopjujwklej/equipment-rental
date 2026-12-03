@@ -33,3 +33,9 @@ Thumbs.db
 
 # lokalne ustawienia Claude Code
 .claude/settings.local.json
+
+# Python (cache skryptów skilli w .claude/skills)
+__pycache__/
+
+# logi Playwright MCP
+.playwright-mcp/

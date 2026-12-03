@@ -99,6 +99,10 @@ użyj zainstalowanych skilli w tej kolejności:
    - `emil:remove-animations` – usuwanie zbędnego ruchu,
    - `emil:animation-vocabulary` – nazwa efektu na podstawie opisu.
 
+Skąd są skille: brandkit, ui-ux-pro-max i pozostałe skille projektu leżą w `.claude/skills/` (w gicie),
+a pluginy `emil:*`, `frontend-design` i `playwright` instalują się z `.claude/settings.json`
+(`enabledPlugins`) po zaufaniu folderowi.
+
 Zasady:
 - Nie używaj tych skilli przy zadaniach niezwiązanych z UI (backend, logika, baza danych, testy).
 - Przy pierwszym zadaniu UI napisz krótko, co wziąłeś z każdego skilla, zanim zaczniesz pisać kod.
