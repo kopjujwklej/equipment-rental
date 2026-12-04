@@ -5,16 +5,16 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 // Struktura navbara wg dokumentacji Bootstrapa: https://getbootstrap.com/docs/5.3/components/navbar/
+// Strona startowa „/” nie ma osobnego linku – prowadzi do niej logo (konwencja większości stron).
 const links = [
-  { href: "/", label: "Pulpit" },
   { href: "/sprzet", label: "Sprzęt" },
   { href: "/wypozyczenia", label: "Wypożyczenia" },
+  { href: "/pulpit", label: "Pulpit" },
 ];
 
-// Pulpit porównujemy dokładnie (inaczej "/" pasowałby do każdej ścieżki),
-// pozostałe po prefiksie – dzięki temu na /sprzet/5 zaznaczony jest „Sprzęt”.
+// Porównanie po prefiksie – dzięki temu na /sprzet/5 zaznaczony jest „Sprzęt”.
+// Sam startsWith(href) nie wystarczy: "/sprzetX".startsWith("/sprzet") też dałby true.
 function isActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(href + "/");
 }
 
@@ -31,9 +31,17 @@ export default function Navbar() {
   }, [pathname]);
 
   return (
-    <nav className="navbar navbar-expand-md bg-primary" data-bs-theme="dark">
+    // navbar-lab: jasny wariant z app/theme.css (zamiast bg-primary + data-bs-theme="dark").
+    <nav className="navbar navbar-expand-md navbar-lab">
       <div className="container">
-        <Link className="navbar-brand fw-semibold" href="/">
+        <Link className="navbar-brand fw-semibold d-flex align-items-center gap-2" href="/">
+          {/* Znak: kratka z zeszytu laboratoryjnego i bursztynowy punkt pomiarowy.
+              aria-hidden – to ozdobnik, nazwę strony podaje tekst obok. */}
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="1" y="1" width="22" height="22" rx="5" fill="var(--c-primary)" />
+            <path d="M8.5 1v22M15.5 1v22M1 8.5h22M1 15.5h22" stroke="#fff" strokeOpacity="0.28" />
+            <circle cx="15.5" cy="8.5" r="3" fill="var(--c-signal)" />
+          </svg>
           Wypożyczalnia sprzętu
         </Link>
         <button

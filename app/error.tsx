@@ -18,16 +18,18 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   }, [error]);
 
   return (
-    <div className="text-center border rounded bg-body py-5 px-3" role="alert">
-      <h1 className="h4 mb-2">Coś poszło nie tak</h1>
-      <p className="text-body-secondary">Wystąpił nieoczekiwany błąd. Spróbuj ponownie albo wróć do pulpitu.</p>
-      <div className="d-flex flex-wrap justify-content-center gap-2">
-        <button type="button" className="btn btn-primary" onClick={() => retry()}>
-          Spróbuj ponownie
-        </button>
-        <Link href="/" className="btn btn-outline-primary">
-          Przejdź do pulpitu
-        </Link>
+    <div className="container py-4">
+      <div className="text-center border rounded bg-body py-5 px-3" role="alert">
+        <h1 className="h4 mb-2">Coś poszło nie tak</h1>
+        <p className="text-body-secondary">Wystąpił nieoczekiwany błąd. Spróbuj ponownie albo wróć do pulpitu.</p>
+        <div className="d-flex flex-wrap justify-content-center gap-2">
+          <button type="button" className="btn btn-primary" onClick={() => retry()}>
+            Spróbuj ponownie
+          </button>
+          <Link href="/pulpit" className="btn btn-outline-primary">
+            Przejdź do pulpitu
+          </Link>
+        </div>
       </div>
     </div>
   );

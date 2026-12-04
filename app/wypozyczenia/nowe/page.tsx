@@ -16,7 +16,7 @@ export default async function NoweWypozyczeniePage({ searchParams }: Props) {
   const poprawneId = typeof sprzetId === "string" && Number.isInteger(id) && id > 0 ? id : undefined;
 
   return (
-    <>
+    <div className="container py-4">
       <nav aria-label="Ścieżka nawigacji">
         <ol className="breadcrumb">
           <li className="breadcrumb-item">
@@ -34,6 +34,6 @@ export default async function NoweWypozyczeniePage({ searchParams }: Props) {
           <NoweWypozyczenie sprzetId={poprawneId} />
         </div>
       </div>
-    </>
+    </div>
   );
 }

@@ -8,17 +8,19 @@ export const metadata: Metadata = { title: "Nie znaleziono strony" };
 
 export default function NotFound() {
   return (
-    <div className="text-center border rounded bg-body py-5 px-3">
-      <p className="text-body-secondary small mb-1">Błąd 404</p>
-      <h1 className="h4 mb-2">Nie znaleziono strony</h1>
-      <p className="text-body-secondary">Adres jest niepoprawny albo strona została usunięta.</p>
-      <div className="d-flex flex-wrap justify-content-center gap-2">
-        <Link href="/" className="btn btn-primary">
-          Przejdź do pulpitu
-        </Link>
-        <Link href="/sprzet" className="btn btn-outline-primary">
-          Lista sprzętu
-        </Link>
+    <div className="container py-4">
+      <div className="text-center border rounded bg-body py-5 px-3">
+        <p className="text-body-secondary small mb-1">Błąd 404</p>
+        <h1 className="h4 mb-2">Nie znaleziono strony</h1>
+        <p className="text-body-secondary">Adres jest niepoprawny albo strona została usunięta.</p>
+        <div className="d-flex flex-wrap justify-content-center gap-2">
+          <Link href="/" className="btn btn-primary">
+            Strona główna
+          </Link>
+          <Link href="/sprzet" className="btn btn-outline-primary">
+            Lista sprzętu
+          </Link>
+        </div>
       </div>
     </div>
   );

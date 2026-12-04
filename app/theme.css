@@ -1,26 +1,127 @@
 /*
- * Własny motyw: nadpisanie zmiennych CSS Bootstrapa 5.3.
+ * Motyw „zeszyt laboratoryjny”: design tokeny + nadpisanie zmiennych CSS Bootstrapa 5.3.
  * Źródło: https://getbootstrap.com/docs/5.3/customize/css-variables/
  * Plik jest importowany w app/layout.tsx PO bootstrap.min.css, więc te wartości wygrywają.
  *
- * Paleta: jeden dominujący kolor (głęboki granat – „porządek, ewidencja”), reszta neutralna.
- * Kolory ostrzeżeń i błędów zostają domyślne z Bootstrapa, bo mają już ustalone znaczenie.
- * Biały tekst na #1f4e79 ma kontrast ok. 8:1 (wymóg WCAG AA to 4.5:1).
+ * Idea: ciepły „papier” w kratkę, tekst jak tusz, jeden kolor przewodni (głęboki teal) i jeden
+ * kolor sygnałowy (bursztyn) wyłącznie do ozdobników. Liczby, daty i numery seryjne pismem
+ * o stałej szerokości – jak odczyt z przyrządu.
+ *
+ * Kontrast (WCAG, wymóg AA: tekst 4.5:1, elementy interfejsu 3:1) policzony dla par:
+ *   tusz #15191e na papierze 16.2:1 · szary #5a6169 na papierze 5.8:1, na bieli 6.3:1
+ *   teal #0e5a52 na bieli 8.1:1, na papierze 7.4:1 · biały na teal 8.1:1
+ *   bursztyn #e9a23b na papierze tylko 2:1 → NIGDY jako tekst ani jedyny wskaźnik stanu.
  */
 :root {
-  --bs-primary: #1f4e79;
-  --bs-primary-rgb: 31, 78, 121;
+  /* --- Tokeny projektu (jedno źródło prawdy, niżej mapowane na Bootstrapa) --- */
+  --c-paper: #f6f5f0;
+  --c-surface: #ffffff;
+  --c-ink: #15191e;
+  --c-muted: #5a6169;
+  --c-line: #dedbd2;
+  /* Obramowanie pól formularza: min. 3:1 do tła, żeby było widać, gdzie kliknąć (WCAG 1.4.11). */
+  --c-line-strong: #868b92;
+  --c-primary: #0e5a52;
+  --c-primary-hover: #0b4a43;
+  --c-primary-soft: #d6ebe5;
+  --c-signal: #e9a23b;
+  --c-success: #1d7a46;
+  --c-warning: #9a5b00;
+  --c-danger: #b3261e;
 
-  --bs-link-color: #1f4e79;
-  --bs-link-color-rgb: 31, 78, 121;
-  --bs-link-hover-color: #163a5a;
-  --bs-link-hover-color-rgb: 22, 58, 90;
+  /* Fonty ładuje next/font w app/layout.tsx – tu tylko odwołanie do jego zmiennych + zapas. */
+  --font-sans: var(--font-plex-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
 
-  --bs-body-bg: #f8f9fb;
-  --bs-border-radius: 0.5rem;
+  /* Skala odstępów co 4 px – mniejsze wartości w panelu, największe na stronie startowej. */
+  --space-1: 0.25rem; /* 4 px */
+  --space-2: 0.5rem; /* 8 px */
+  --space-3: 0.75rem; /* 12 px */
+  --space-4: 1rem; /* 16 px */
+  --space-5: 1.5rem; /* 24 px */
+  --space-6: 2rem; /* 32 px */
+  --space-7: 3rem; /* 48 px */
+  --space-8: 4rem; /* 64 px */
+  --space-9: 6rem; /* 96 px */
 
-  /* Obwódka focusa w kolorze motywu (domyślnie Bootstrap używa niebieskiego). */
-  --bs-focus-ring-color: rgba(31, 78, 121, 0.35);
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 14px;
+
+  /* Krzywa „szybki start, miękkie hamowanie” – ruch wygląda na odpowiedź na akcję, a nie na opóźnienie. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Wysokość navbara – hero na stronie startowej wypełnia ekran POD nim. */
+  --nav-h: 4rem;
+
+  /* --- Mapowanie na Bootstrapa --- */
+  --bs-body-font-family: var(--font-sans);
+  --bs-font-monospace: var(--font-mono);
+  --bs-body-color: var(--c-ink);
+  --bs-body-color-rgb: 21, 25, 30;
+  --bs-emphasis-color: var(--c-ink);
+  --bs-secondary-color: var(--c-muted);
+  --bs-heading-color: var(--c-ink);
+  /* Tylko --bs-body-bg, bez --bs-body-bg-rgb: klasa .bg-body (tabele, EmptyState) korzysta z wersji rgb,
+     więc zostaje biała i odcina się od papieru jako „powierzchnia”. */
+  --bs-body-bg: var(--c-paper);
+  --bs-border-color: var(--c-line);
+
+  --bs-primary: #0e5a52;
+  --bs-primary-rgb: 14, 90, 82;
+  --bs-primary-text-emphasis: #0b4a43;
+  --bs-primary-bg-subtle: #d6ebe5;
+  --bs-primary-border-subtle: #a9d3c8;
+  --bs-success: #1d7a46;
+  --bs-success-rgb: 29, 122, 70;
+  --bs-danger: #b3261e;
+  --bs-danger-rgb: 179, 38, 30;
+
+  --bs-link-color: #0e5a52;
+  --bs-link-color-rgb: 14, 90, 82;
+  --bs-link-hover-color: #0b4a43;
+  --bs-link-hover-color-rgb: 11, 74, 67;
+
+  --bs-border-radius: var(--radius);
+  --bs-border-radius-sm: var(--radius-sm);
+  --bs-border-radius-lg: var(--radius-lg);
+
+  --bs-focus-ring-color: rgba(14, 90, 82, 0.4);
+}
+
+/* Liczby w tabelach i kafelkach nie „tańczą” przy zmianie wartości: cyfry o równej szerokości. */
+body {
+  font-feature-settings: "tnum" 1;
+}
+
+h1,
+h2,
+h3,
+.h1,
+.h2,
+.h3 {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/*
+ * Wyraźny focus dla klawiatury na linkach (przyciski i pola mają własny box-shadow Bootstrapa).
+ * :focus-visible – tylko przy nawigacji klawiaturą, nie po kliknięciu myszą.
+ */
+a:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Pola formularzy: ciemniejsza ramka niż karty (kontrast 3:1), focus w kolorze motywu. */
+.form-control,
+.form-select {
+  --bs-border-color: var(--c-line-strong);
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--c-primary);
 }
 
 /*
@@ -28,42 +129,44 @@
  * własne zmienne (--bs-btn-*) z gotowymi kolorami. Trzeba je nadpisać osobno.
  * Źródło: https://getbootstrap.com/docs/5.3/components/buttons/#variables
  */
+.btn {
+  --bs-btn-font-weight: 500;
+}
 .btn-primary {
-  --bs-btn-bg: #1f4e79;
-  --bs-btn-border-color: #1f4e79;
-  --bs-btn-hover-bg: #1a4267;
-  --bs-btn-hover-border-color: #183e60;
-  --bs-btn-active-bg: #183e60;
-  --bs-btn-active-border-color: #163a5a;
-  --bs-btn-disabled-bg: #1f4e79;
-  --bs-btn-disabled-border-color: #1f4e79;
-  --bs-btn-focus-shadow-rgb: 65, 105, 141;
-}
-
-/*
- * Karty i list-group domyślnie biorą tło z --bs-body-bg, więc po zmianie tła strony zlewały się z nim.
- * Klasa .bg-body (tabele, EmptyState) korzysta z --bs-body-bg-rgb, którego nie zmieniamy – jest biała.
- * Ustawiamy biel także tutaj, żeby wszystkie „powierzchnie” wyglądały tak samo.
- * https://getbootstrap.com/docs/5.3/components/card/#variables
- */
-.card {
-  --bs-card-bg: #fff;
-}
-.list-group {
-  --bs-list-group-bg: #fff;
+  --bs-btn-bg: var(--c-primary);
+  --bs-btn-border-color: var(--c-primary);
+  --bs-btn-hover-bg: var(--c-primary-hover);
+  --bs-btn-hover-border-color: var(--c-primary-hover);
+  --bs-btn-active-bg: #093d37;
+  --bs-btn-active-border-color: #093d37;
+  --bs-btn-disabled-bg: var(--c-primary);
+  --bs-btn-disabled-border-color: var(--c-primary);
+  --bs-btn-focus-shadow-rgb: 14, 90, 82;
 }
 
 /* Obrysowany wariant („Zwróć”, „Wyczyść filtry”) – też ma własne zmienne z niebieskim. */
 .btn-outline-primary {
-  --bs-btn-color: #1f4e79;
-  --bs-btn-border-color: #1f4e79;
-  --bs-btn-hover-bg: #1f4e79;
-  --bs-btn-hover-border-color: #1f4e79;
-  --bs-btn-active-bg: #183e60;
-  --bs-btn-active-border-color: #183e60;
-  --bs-btn-disabled-color: #1f4e79;
-  --bs-btn-disabled-border-color: #1f4e79;
-  --bs-btn-focus-shadow-rgb: 31, 78, 121;
+  --bs-btn-color: var(--c-primary);
+  --bs-btn-border-color: var(--c-primary);
+  --bs-btn-hover-bg: var(--c-primary);
+  --bs-btn-hover-border-color: var(--c-primary);
+  --bs-btn-active-bg: var(--c-primary-hover);
+  --bs-btn-active-border-color: var(--c-primary-hover);
+  --bs-btn-disabled-color: var(--c-primary);
+  --bs-btn-disabled-border-color: var(--c-primary);
+  --bs-btn-focus-shadow-rgb: 14, 90, 82;
+}
+
+/*
+ * Karty i list-group domyślnie biorą tło z --bs-body-bg, więc zlewałyby się z papierem.
+ * https://getbootstrap.com/docs/5.3/components/card/#variables
+ */
+.card {
+  --bs-card-bg: var(--c-surface);
+  --bs-card-cap-bg: var(--c-surface);
+}
+.list-group {
+  --bs-list-group-bg: var(--c-surface);
 }
 
 /*
@@ -80,25 +183,54 @@
  * Źródło: https://getbootstrap.com/docs/5.3/components/pagination/#variables
  */
 .pagination {
-  --bs-pagination-active-bg: #1f4e79;
-  --bs-pagination-active-border-color: #1f4e79;
-  --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(31, 78, 121, 0.35);
+  --bs-pagination-color: var(--c-primary);
+  --bs-pagination-active-bg: var(--c-primary);
+  --bs-pagination-active-border-color: var(--c-primary);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
 }
 
-/* Navbar: bardziej czytelne nieaktywne linki niż domyślne (białe 55%). */
-.navbar[data-bs-theme="dark"] {
-  --bs-navbar-color: rgba(255, 255, 255, 0.8);
-  --bs-navbar-hover-color: #fff;
-  --bs-navbar-active-color: #fff;
+/* ---------------------------------------------------------------- Navbar */
+
+/* Jasny pasek na papierze z cienką linią zamiast pełnego koloru – spokojniej, mniej „korporacyjnie”. */
+.navbar-lab {
+  --bs-navbar-color: var(--c-muted);
+  --bs-navbar-hover-color: var(--c-ink);
+  --bs-navbar-active-color: var(--c-ink);
+  --bs-navbar-brand-color: var(--c-ink);
+  --bs-navbar-brand-hover-color: var(--c-ink);
+  min-height: var(--nav-h);
+  background-color: var(--c-paper);
+  border-bottom: 1px solid var(--c-line);
+}
+
+/* Przycisk menu na telefonie: min. 44×44 px, żeby łatwo trafić palcem. */
+.navbar-lab .navbar-toggler {
+  min-width: 44px;
+  min-height: 44px;
 }
 
 /*
  * Aktywna strona: podkreślenie przez box-shadow inset. W przeciwieństwie do border czy zmiany
- * grubości czcionki nie zmienia wymiarów linku, więc menu nie „skacze”.
+ * grubości czcionki nie zmienia wymiarów linku, więc menu nie „skacze”. Kolor teal, nie bursztyn –
+ * bursztyn ma za mały kontrast, żeby samodzielnie wskazywać stan.
  */
-.navbar .nav-link.active {
-  box-shadow: inset 0 -2px 0 currentColor;
+.navbar-lab .nav-link.active {
+  box-shadow: inset 0 -2px 0 var(--c-primary);
 }
+
+/* Bootstrap wpisuje w .nav-link:focus-visible niebieską obwódkę na sztywno – zamieniamy ją na kolor
+   motywu. Aktywny link zachowuje przy tym swoje podkreślenie (dwa cienie po przecinku). */
+.navbar-lab .nav-link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+}
+.navbar-lab .nav-link.active:focus-visible {
+  box-shadow:
+    inset 0 -2px 0 var(--c-primary),
+    0 0 0 0.25rem var(--bs-focus-ring-color);
+}
+
+/* ---------------------------------------------------------------- Ruch */
 
 /*
  * Reakcja przycisku na naciśnięcie: lekkie zmniejszenie (0.97) potwierdza, że kliknięcie
@@ -116,39 +248,53 @@
 }
 
 /*
- * Karta sprzętu na telefonie (cała klikalna dzięki stretched-link): obwódka w kolorze motywu
- * po najechaniu. Tylko dla myszy – na ekranie dotykowym :hover „przykleja się” po stuknięciu.
+ * Karta-link (cała klikalna dzięki stretched-link): po najechaniu obwódka w kolorze motywu
+ * i uniesienie o 2 px. Tylko dla myszy – na ekranie dotykowym :hover „przykleja się” po stuknięciu.
  */
+.karta-link {
+  border-color: var(--c-line);
+}
 @media (hover: hover) and (pointer: fine) {
+  .karta-link:hover,
   .sprzet-karta:hover {
-    border-color: var(--bs-primary);
+    border-color: var(--c-primary);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .karta-link {
+    transition:
+      border-color 0.15s,
+      transform 200ms var(--ease-out);
+  }
+  .karta-link:hover {
+    transform: translateY(-2px);
   }
 }
 
 /*
- * Kafelki pulpitu (app/Pulpit.tsx). Liczba duża, ale nie tak jak display-6 na telefonie,
- * żeby dwa kafelki obok siebie mieściły się przy 375 px. tabular-nums: cyfry mają równą szerokość.
- */
-.pulpit-liczba {
-  font-size: 2rem;
-  font-weight: 600;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-}
-
-/*
  * Cały kafelek jest linkiem (stretched-link), więc obwódkę focusa rysujemy na karcie –
- * sama obwódka wokół krótkiego tekstu etykiety byłaby słabo widoczna. :focus-visible = tylko
- * przy nawigacji klawiaturą, nie po kliknięciu myszą.
+ * sama obwódka wokół krótkiego tekstu etykiety byłaby słabo widoczna.
  */
+.karta-link:has(.stretched-link:focus-visible),
 .pulpit-kafelek:has(.stretched-link:focus-visible) {
   box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
 }
+.karta-link .stretched-link:focus-visible,
 .pulpit-kafelek .stretched-link:focus-visible {
   outline: none;
 }
 
-/* Hover jak w kartach sprzętu – tylko dla myszy. */
+/*
+ * Kafelki pulpitu (app/pulpit/Pulpit.tsx). Liczba duża, ale nie tak jak display-6 na telefonie,
+ * żeby dwa kafelki obok siebie mieściły się przy 375 px.
+ */
+.pulpit-liczba {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .pulpit-kafelek:hover {
     border-color: var(--bs-primary);
@@ -163,7 +309,7 @@
   .pulpit-kafelek {
     transition:
       border-color 0.15s,
-      transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+      transform 160ms var(--ease-out);
   }
   .pulpit-kafelek:active {
     transform: scale(0.98);
@@ -183,4 +329,21 @@
   from {
     opacity: 0;
   }
+}
+
+/* ---------------------------------------------------------------- Stopka */
+
+.stopka {
+  border-top: 1px solid var(--c-line);
+  color: var(--c-muted);
+}
+/* Linki w stopce w jednym rzędzie, każdy z polem dotyku min. 44 px wysokości. */
+.stopka a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--c-muted);
+}
+.stopka a:hover {
+  color: var(--c-ink);
 }

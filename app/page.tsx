@@ -1,23 +1,11 @@
-import Link from "next/link";
-import Pulpit from "./Pulpit";
+import StronaStartowa from "./StronaStartowa";
+// Style tylko strony startowej (luźniejsze odstępy, tło w kratkę). Globalny CSS można importować
+// w dowolnym komponencie App Routera; trzymamy go osobno, żeby nie mieszać z motywem panelu.
+import "./strona-startowa.css";
 
-// Strona serwerowa (nagłówek i przyciski), dane pobiera komponent kliencki Pulpit przez API.
-// Bez własnego metadata.title – obowiązuje domyślny tytuł z app/layout.tsx.
+// Strona startowa dla członków koła. Bez własnego metadata.title – obowiązuje domyślny tytuł
+// z app/layout.tsx („Wypożyczalnia sprzętu koła naukowego”).
+// Dane (liczby, przykładowy sprzęt) pobiera komponent kliencki przez API.
 export default function Home() {
-  return (
-    <>
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <h1 className="h3 mb-0">Pulpit</h1>
-        <div className="d-flex flex-wrap gap-2">
-          <Link href="/sprzet/nowy" className="btn btn-outline-primary">
-            Dodaj sprzęt
-          </Link>
-          <Link href="/wypozyczenia/nowe" className="btn btn-primary">
-            Wydaj sprzęt
-          </Link>
-        </div>
-      </div>
-      <Pulpit />
-    </>
-  );
+  return <StronaStartowa />;
 }

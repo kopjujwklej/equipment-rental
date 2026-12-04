@@ -1,0 +1,221 @@
+/*
+ * Strona startowa (app/StronaStartowa.tsx). Tokeny (--c-*, --space-*, --radius*) są w app/theme.css.
+ * Gęstość NISKA: duże odstępy między sekcjami, większy tekst. Panel opiekuna ma ciaśniejszy układ.
+ */
+
+/* Mała etykieta nad nagłówkiem, pismem „przyrządowym”. Kolor szary ma kontrast 5.8:1. */
+.etykieta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+  margin-bottom: var(--space-3);
+}
+
+/* ---------------------------------------------------------------- Hero */
+
+/*
+ * Hero wypełnia pierwszy ekran pod navbarem. svh („small viewport height”) zamiast vh:
+ * na telefonie vh liczy wysokość BEZ paska adresu, więc dół hero chowałby się pod nim.
+ * Źródło: https://developer.mozilla.org/en-US/docs/Web/CSS/length#small_viewport_units
+ */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: calc(100svh - var(--nav-h));
+  padding-block: var(--space-8);
+}
+
+/*
+ * Tło „papier w kratkę”: dwa gradienty liniowe rysują linie co 32 px.
+ * Kratka jest na pseudoelemencie, żeby maska (zanikanie ku dołowi) nie przyciemniała treści.
+ * z-index: -1 + isolation: isolate na .hero = kratka zawsze pod treścią, ale nad tłem strony.
+ */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(var(--c-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--c-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: center top;
+  mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+}
+
+/* Płynny rozmiar nagłówka: 2.25rem na telefonie → 3.75rem na dużym ekranie. */
+.hero-tytul {
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: var(--space-5);
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+.hero-lead {
+  font-size: 1.125rem;
+  color: var(--c-muted);
+  max-width: 38rem;
+  margin-bottom: var(--space-5);
+}
+
+/* Twardy fakt z API, jak odczyt z miernika. Stała min. wysokość = brak przeskoku po załadowaniu. */
+.odczyt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  margin-bottom: var(--space-6);
+}
+.odczyt strong {
+  font-weight: 500;
+  color: var(--c-primary);
+}
+/* Dioda „pracuje”: zielona kropka z bursztynową obwódką – tylko ozdobnik (aria-hidden w JSX). */
+.odczyt-kropka {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c-success);
+  box-shadow: 0 0 0 3px rgba(233, 162, 59, 0.35);
+}
+
+.panel-polka {
+  border-color: var(--c-line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 2px rgba(21, 25, 30, 0.04), 0 12px 32px -12px rgba(21, 25, 30, 0.12);
+  overflow: hidden;
+}
+/* Stała wysokość wiersza – taka sama dla placeholdera i danych, więc panel nie skacze. */
+.polka-wiersz {
+  min-height: 4.25rem;
+  padding-block: var(--space-3);
+}
+
+/*
+ * Wejście hero: jednorazowo po załadowaniu, przesunięcie o 8 px + pojawienie, kolejno co 60 ms.
+ * Tylko transform i opacity (tanie dla przeglądarki). Przy prefers-reduced-motion nic się nie rusza
+ * i nic nie jest ukryte – animacja w ogóle nie jest dodawana.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .wejscie {
+    animation: wejscie 420ms var(--ease-out) both;
+  }
+  .wejscie-2 {
+    animation-delay: 60ms;
+  }
+  .wejscie-3 {
+    animation-delay: 120ms;
+  }
+  .wejscie-4 {
+    animation-delay: 180ms;
+  }
+}
+
+@keyframes wejscie {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------------------------------------------------------------- Sekcje */
+
+.sekcja {
+  padding-block: var(--space-8);
+}
+@media (min-width: 992px) {
+  .sekcja {
+    padding-block: var(--space-9);
+  }
+}
+
+/* Sekcja na białej „powierzchni” – oddziela ją od poprzedniej bez dodatkowych ramek. */
+.sekcja-powierzchnia {
+  background: var(--c-surface);
+  border-block: 1px solid var(--c-line);
+}
+
+.sekcja-tytul {
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  letter-spacing: -0.025em;
+  margin-bottom: var(--space-6);
+}
+
+/* Kroki „01 / 02 / 03”: numer nad cienką linią – jak podziałka na osi wykresu. */
+.krok-numer {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--c-muted);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--c-line);
+  position: relative;
+}
+/* Bursztynowy znacznik na początku linii – ozdobnik, numer kroku jest tekstem obok. */
+.krok-numer::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 2rem;
+  height: 2px;
+  background: var(--c-signal);
+}
+
+.krok-ikona {
+  width: 2rem;
+  height: 2rem;
+  fill: none;
+  stroke: var(--c-primary);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Link „Cały katalog →”: podkreślenie rysuje się od lewej po najechaniu. */
+.link-strzalka {
+  font-weight: 500;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  padding-block: var(--space-2);
+}
+.link-strzalka:hover {
+  background-size: 100% 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .link-strzalka {
+    transition: background-size 250ms var(--ease-out);
+  }
+}
+
+.karta-szkielet {
+  min-height: 9.5rem;
+  border-color: var(--c-line);
+}
+
+/* ---------------------------------------------------------------- Pas zamykający */
+
+/* Biały tekst na teal: kontrast 8.1:1. */
+.pas {
+  background: var(--c-primary);
+  color: #fff;
+  padding-block: var(--space-8);
+}
+.pas h2 {
+  color: #fff;
+}
+/* Focus na ciemnym tle: biała obwódka zamiast teal (teal na teal byłby niewidoczny). */
+.pas .btn:focus-visible {
+  box-shadow: 0 0 0 0.25rem rgba(255, 255, 255, 0.6);
+}

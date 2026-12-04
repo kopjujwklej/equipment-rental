@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Dodaj sprzęt" };
 // Strona serwerowa (ma metadata); sam formularz jest komponentem klienckim.
 export default function NowySprzetPage() {
   return (
-    <>
+    <div className="container py-4">
       <nav aria-label="Ścieżka nawigacji">
         <ol className="breadcrumb">
           <li className="breadcrumb-item">
@@ -30,6 +30,6 @@ export default function NowySprzetPage() {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

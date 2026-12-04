@@ -13,5 +13,9 @@ export const metadata: Metadata = { title: "Szczegóły sprzętu" };
 export default async function SprzetSzczegolyPage({ params }: Props) {
   const { id } = await params;
   // Poprawność id (np. /sprzet/abc) sprawdza komponent – pokaże wtedy „Nie znaleziono”.
-  return <SprzetSzczegoly id={id} />;
+  return (
+    <div className="container py-4">
+      <SprzetSzczegoly id={id} />
+    </div>
+  );
 }

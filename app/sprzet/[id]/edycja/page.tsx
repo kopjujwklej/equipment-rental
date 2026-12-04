@@ -10,5 +10,9 @@ export const metadata: Metadata = { title: "Edycja sprzętu" };
 export default async function SprzetEdycjaPage({ params }: Props) {
   const { id } = await params;
   // Dane pobiera komponent kliencki przez API (strony nie czytają bazy bezpośrednio).
-  return <SprzetEdycja id={id} />;
+  return (
+    <div className="container py-4">
+      <SprzetEdycja id={id} />
+    </div>
+  );
 }

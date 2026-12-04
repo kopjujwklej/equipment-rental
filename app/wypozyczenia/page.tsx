@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Wypożyczenia" };
 
 export default function WypozyczeniaPage() {
   return (
-    <>
+    <div className="container py-4">
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <h1 className="h3 mb-0">Wypożyczenia</h1>
         <Link href="/wypozyczenia/nowe" className="btn btn-primary">
@@ -21,6 +21,6 @@ export default function WypozyczeniaPage() {
       <Suspense fallback={<LoadingSpinner />}>
         <WypozyczeniaLista />
       </Suspense>
-    </>
+    </div>
   );
 }
