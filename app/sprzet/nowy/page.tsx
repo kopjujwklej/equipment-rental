@@ -19,11 +19,12 @@ export default function NowySprzetPage() {
         </ol>
       </nav>
 
+      <p className="etykieta mb-1">Katalog</p>
       <h1 className="h3 mb-3">Dodaj sprzęt</h1>
       {/* col-lg-8: na szerokim ekranie formularz nie rozciąga się na całą szerokość. */}
       <div className="row">
         <div className="col-lg-8">
-          <div className="card">
+          <div className="card karta-formularza">
             <div className="card-body">
               <SprzetForm />
             </div>

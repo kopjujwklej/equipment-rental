@@ -228,7 +228,7 @@ export default function SprzetForm({ sprzet, wypozyczony = false }: Props) {
           {feedback("opis")}
           <div
             id={`${id}-opis-licznik`}
-            className={opisDlugosc > OPIS_MAX ? "form-text text-danger text-end" : "form-text text-end"}
+            className={opisDlugosc > OPIS_MAX ? "form-text licznik text-danger text-end" : "form-text licznik text-end"}
           >
             {opisDlugosc}/{OPIS_MAX}
           </div>
@@ -238,7 +238,8 @@ export default function SprzetForm({ sprzet, wypozyczony = false }: Props) {
       {/* preventDefault na mousedown: pole nie traci focusu przed kliknięciem. Inaczej walidacja
           przy opuszczeniu pola dokładała komunikat błędu, przyciski zjeżdżały w dół i puszczenie
           myszy trafiało obok – kliknięcie „Zapisz” trzeba było powtarzać. Klawiatura bez zmian. */}
-      <div className="d-flex flex-wrap gap-2 mt-4" onMouseDown={(event) => event.preventDefault()}>
+      {/* akcje-formularza (app/theme.css): linia nad przyciskami, na telefonie przyciski na całą szerokość. */}
+      <div className="akcje-formularza d-flex flex-wrap gap-2 mt-4" onMouseDown={(event) => event.preventDefault()}>
         <button type="submit" className="btn btn-primary" disabled={saving}>
           {saving && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
           {saving ? "Zapisywanie…" : sprzet ? "Zapisz zmiany" : "Dodaj sprzęt"}

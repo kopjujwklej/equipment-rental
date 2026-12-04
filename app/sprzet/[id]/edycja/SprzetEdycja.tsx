@@ -73,10 +73,11 @@ export default function SprzetEdycja({ id }: { id: string }) {
         </ol>
       </nav>
 
+      <p className="etykieta mb-1">Katalog</p>
       <h1 className="h3 mb-3 text-break">Edycja: {s.nazwa}</h1>
       <div className="row">
         <div className="col-lg-8">
-          <div className="card">
+          <div className="card karta-formularza">
             <div className="card-body">
               {/* key: po ponownym wczytaniu innego sprzętu formularz startuje od nowa z jego danymi. */}
               <SprzetForm key={s.id} sprzet={s} wypozyczony={s.aktywne_wypozyczenie !== null} />

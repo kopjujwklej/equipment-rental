@@ -8,8 +8,8 @@ type Props = {
 };
 
 export default function DostepnoscBadge({ dostepny, stan }: Props) {
-  if (dostepny) return <span className="status status-dostepny">Dostępny</span>;
-  if (stan === "uszkodzony") return <span className="status status-uszkodzony">Uszkodzony</span>;
-  if (stan === "w_naprawie") return <span className="status status-naprawa">W naprawie</span>;
-  return <span className="status status-wypozyczony">Wypożyczony</span>;
+  if (dostepny) return <span className="status status-ok">Dostępny</span>;
+  if (stan === "uszkodzony") return <span className="status status-blad">Uszkodzony</span>;
+  if (stan === "w_naprawie") return <span className="status status-uwaga">W naprawie</span>;
+  return <span className="status status-neutralny">Wypożyczony</span>;
 }

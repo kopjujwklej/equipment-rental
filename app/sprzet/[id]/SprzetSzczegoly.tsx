@@ -128,14 +128,19 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
   // Zawartość karty „Historia”. Ładowanie i błąd obsługuje już cała strona niżej.
   function renderHistoria(lista: Lista<Wypozyczenie>) {
     if (lista.total === 0) {
-      return <EmptyState title="Brak wypożyczeń" message="Ten sprzęt nie był jeszcze wypożyczany." />;
+      return (
+        <div className="card-body">
+          <EmptyState title="Brak wypożyczeń" message="Ten sprzęt nie był jeszcze wypożyczany." />
+        </div>
+      );
     }
 
     // Przy zmianie strony historii poprzednia tabela zostaje (przygaszona) do czasu odpowiedzi.
+    // Tabela bez card-body – sięga krawędzi karty, jak tabela w katalogu (klasa .tabela).
     return (
       <div aria-busy={loading} className={loading ? "opacity-50" : undefined}>
         <div className="table-responsive">
-          <table className="table table-sm align-middle mb-3">
+          <table className="table align-middle mb-0 tabela">
             <caption className="visually-hidden">Historia wypożyczeń, od najnowszych</caption>
             <thead>
               <tr>
@@ -149,10 +154,12 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
             <tbody>
               {lista.data.map((w) => (
                 <tr key={w.id}>
-                  <td>{w.osoba}</td>
-                  <td className="text-nowrap">{w.data_wydania}</td>
-                  <td className="text-nowrap">{w.termin_zwrotu}</td>
-                  <td className="text-nowrap">{w.data_zwrotu ?? "—"}</td>
+                  {/* text-nowrap, nie text-break: tabela i tak przewija się w poziomie (table-responsive),
+                      a text-break łamał nazwiska w środku słowa („Kowa-lski”) na wąskim ekranie. */}
+                  <td className="text-nowrap">{w.osoba}</td>
+                  <td className="text-nowrap font-monospace small">{w.data_wydania}</td>
+                  <td className="text-nowrap font-monospace small">{w.termin_zwrotu}</td>
+                  <td className="text-nowrap font-monospace small">{w.data_zwrotu ?? "—"}</td>
                   <td>
                     <StatusBadge status={w.status} />
                   </td>
@@ -161,7 +168,12 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
             </tbody>
           </table>
         </div>
-        <Pagination page={lista.page} pageSize={lista.pageSize} total={lista.total} onPageChange={setHistoriaPage} />
+        {/* Pagination zwraca null przy jednej stronie – wtedy stopka karty też nie powinna się pojawić. */}
+        {lista.total > lista.pageSize && (
+          <div className="card-footer">
+            <Pagination page={lista.page} pageSize={lista.pageSize} total={lista.total} onPageChange={setHistoriaPage} />
+          </div>
+        )}
       </div>
     );
   }
@@ -215,9 +227,13 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
       </nav>
 
       <div className="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-        <div>
-          <h1 className="h3 mb-2 text-break">{s.nazwa}</h1>
-          <DostepnoscBadge dostepny={s.dostepny} stan={s.stan} />
+        <div className="text-break">
+          <p className="etykieta mb-1">{etykietaKategorii(s.kategoria)}</p>
+          <h1 className="h3 mb-2">{s.nazwa}</h1>
+          <div className="d-flex flex-wrap align-items-center gap-2">
+            <DostepnoscBadge dostepny={s.dostepny} stan={s.stan} />
+            <span className="font-monospace small text-body-secondary">{s.numer_seryjny}</span>
+          </div>
         </div>
 
         <div>
@@ -271,18 +287,19 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
               </h2>
             </div>
             <div className="card-body">
-              <dl className="row mb-0">
-                <dt className="col-sm-5">Kategoria</dt>
-                <dd className="col-sm-7">{etykietaKategorii(s.kategoria)}</dd>
-                <dt className="col-sm-5">Numer seryjny</dt>
-                <dd className="col-sm-7 font-monospace text-break">{s.numer_seryjny}</dd>
-                <dt className="col-sm-5">Stan</dt>
-                <dd className="col-sm-7">{etykietaStanu(s.stan)}</dd>
-                <dt className="col-sm-5">Opis</dt>
-                <dd className="col-sm-7 text-break">{s.opis ?? <span className="text-body-secondary">brak</span>}</dd>
-                <dt className="col-sm-5">Dodano</dt>
+              {/* dane-lista (app/theme.css): siatka „etykieta | wartość” z liniami między wierszami. */}
+              <dl className="dane-lista">
+                <dt>Kategoria</dt>
+                <dd>{etykietaKategorii(s.kategoria)}</dd>
+                <dt>Numer seryjny</dt>
+                <dd className="font-monospace text-break">{s.numer_seryjny}</dd>
+                <dt>Stan</dt>
+                <dd>{etykietaStanu(s.stan)}</dd>
+                <dt>Opis</dt>
+                <dd className="text-break">{s.opis ?? <span className="text-body-secondary">brak</span>}</dd>
+                <dt>Dodano</dt>
                 {/* utworzono to "YYYY-MM-DD HH:MM:SS" (datetime z SQLite) – pokazujemy samą datę. */}
-                <dd className="col-sm-7 mb-0">{s.utworzono.slice(0, 10)}</dd>
+                <dd className="font-monospace">{s.utworzono.slice(0, 10)}</dd>
               </dl>
             </div>
           </section>
@@ -303,23 +320,23 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
                 <StatusBadge status={aktywne.status} />
               </div>
               <div className="card-body">
-                <dl className="row mb-0">
-                  <dt className="col-sm-4">Osoba</dt>
-                  <dd className="col-sm-8 text-break">{aktywne.osoba}</dd>
-                  <dt className="col-sm-4">E-mail</dt>
-                  <dd className="col-sm-8 text-break">
+                <dl className="dane-lista">
+                  <dt>Osoba</dt>
+                  <dd className="text-break">{aktywne.osoba}</dd>
+                  <dt>E-mail</dt>
+                  <dd className="text-break">
                     <a href={`mailto:${aktywne.email}`}>{aktywne.email}</a>
                   </dd>
-                  <dt className="col-sm-4">Wydano</dt>
-                  <dd className="col-sm-8">{aktywne.data_wydania}</dd>
-                  <dt className="col-sm-4">Termin zwrotu</dt>
-                  <dd className={aktywne.status === "przeterminowane" ? "col-sm-8 text-danger fw-semibold" : "col-sm-8"}>
+                  <dt>Wydano</dt>
+                  <dd className="font-monospace">{aktywne.data_wydania}</dd>
+                  <dt>Termin zwrotu</dt>
+                  <dd className={aktywne.status === "przeterminowane" ? "font-monospace text-danger fw-semibold" : "font-monospace"}>
                     {aktywne.termin_zwrotu}
                   </dd>
                   {aktywne.uwagi && (
                     <>
-                      <dt className="col-sm-4">Uwagi</dt>
-                      <dd className="col-sm-8 text-break">{aktywne.uwagi}</dd>
+                      <dt>Uwagi</dt>
+                      <dd className="text-break">{aktywne.uwagi}</dd>
                     </>
                   )}
                 </dl>
@@ -333,7 +350,7 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
                 Historia wypożyczeń
               </h2>
             </div>
-            <div className="card-body">{renderHistoria(historia)}</div>
+            {renderHistoria(historia)}
           </section>
         </div>
       </div>

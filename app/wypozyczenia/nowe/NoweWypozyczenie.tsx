@@ -63,7 +63,7 @@ export default function NoweWypozyczenie({ sprzetId }: { sprzetId?: number }) {
   }
 
   return (
-    <div className="card">
+    <div className="card karta-formularza">
       <div className="card-body">
         <WypozyczenieForm dostepnySprzet={wynik.sprzet!} sprzetId={sprzetId} />
       </div>
