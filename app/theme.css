@@ -226,6 +226,11 @@ a:focus-visible {
 .card {
   --bs-card-bg: var(--c-surface);
   --bs-card-cap-bg: var(--c-surface);
+  /* Ramka i promień jak w tabelach i panelach. Klasy border-danger / border-primary
+     (przeterminowane, aktywne wypożyczenie) mają !important, więc nadal wygrywają. */
+  --bs-card-border-color: var(--c-line);
+  --bs-card-border-radius: var(--radius-lg);
+  --bs-card-inner-border-radius: calc(var(--radius-lg) - 1px);
 }
 .list-group {
   --bs-list-group-bg: var(--c-surface);
@@ -493,6 +498,110 @@ a:focus-visible {
 }
 .zasady-lista li::marker {
   color: var(--c-primary);
+}
+
+/* ---------------------------------------------------------------- Stany i komunikaty */
+
+/*
+ * Alerty: jasne tło + ciemny tekst w kolorze stanu (kontrast 7.8–8.7:1) i pasek z lewej strony.
+ * Pasek odróżnia komunikat od zwykłej karty także przy słabym rozróżnianiu kolorów tła.
+ * https://getbootstrap.com/docs/5.3/components/alerts/#variables
+ */
+.alert {
+  --bs-alert-border-radius: var(--radius);
+  border-left-width: 3px;
+}
+.alert-danger {
+  --bs-alert-color: #8a1c16;
+  --bs-alert-bg: #fbeceb;
+  --bs-alert-border-color: #f1c5c1;
+  border-left-color: var(--c-danger);
+}
+.alert-warning {
+  --bs-alert-color: #6b4000;
+  --bs-alert-bg: #fdf3e1;
+  --bs-alert-border-color: #f3dcb0;
+  border-left-color: var(--c-warning);
+}
+
+/*
+ * Stan pusty / „nie znaleziono” (EmptyState, 404, błąd strony). Przerywana ramka (3.1:1 do tła)
+ * jak puste miejsce na półce – czytelnie inna niż karta z danymi.
+ */
+.stan-pusty {
+  text-align: center;
+  padding: var(--space-7) var(--space-4);
+  border: 1px dashed var(--c-line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+}
+.stan-pusty-tytul {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+/* Duży kod błędu (404) „odczytem z przyrządu”. Ozdobnik – sam kod jest też w tekście obok. */
+.stan-kod {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--c-line-strong);
+  margin-bottom: var(--space-4);
+}
+
+/* Przyciski „Usuń”: ta sama czerwień co błędy (6.5:1 na bieli) zamiast domyślnej #dc3545. */
+.btn-danger {
+  --bs-btn-bg: var(--c-danger);
+  --bs-btn-border-color: var(--c-danger);
+  --bs-btn-hover-bg: #961f19;
+  --bs-btn-hover-border-color: #961f19;
+  --bs-btn-active-bg: #7f1a15;
+  --bs-btn-active-border-color: #7f1a15;
+  --bs-btn-disabled-bg: var(--c-danger);
+  --bs-btn-disabled-border-color: var(--c-danger);
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--c-danger);
+  --bs-btn-border-color: var(--c-danger);
+  --bs-btn-hover-bg: var(--c-danger);
+  --bs-btn-hover-border-color: var(--c-danger);
+  --bs-btn-active-bg: #961f19;
+  --bs-btn-active-border-color: #961f19;
+}
+
+/* Modal potwierdzenia: promień kart, cieńsze linie, przyciemnienie tła w tonie tuszu. */
+.modal {
+  /* Domyślnie tło modala to --bs-body-bg (u nas papier) – okno ma być białą „kartką” nad stroną. */
+  --bs-modal-bg: var(--c-surface);
+  --bs-modal-border-radius: var(--radius-lg);
+  --bs-modal-inner-border-radius: calc(var(--radius-lg) - 1px);
+  --bs-modal-header-border-color: var(--c-line);
+  --bs-modal-footer-border-color: var(--c-line);
+}
+.modal-backdrop {
+  --bs-backdrop-bg: #15191e;
+  --bs-backdrop-opacity: 0.4;
+}
+
+/* Toasty: zaokrąglenie i miękki cień, żeby „unosiły się” nad treścią. */
+.toast {
+  --bs-toast-border-radius: var(--radius);
+  --bs-toast-box-shadow: 0 8px 24px -8px rgba(21, 25, 30, 0.35);
+}
+
+/*
+ * Przeterminowane wypożyczenie w tabeli: czerwony pasek przy pierwszej komórce zamiast
+ * czerwonego tła całego wiersza (table-danger) – wiersz się wyróżnia, a tekst zostaje czytelny.
+ * Status i tak podany jest tekstem („Przeterminowane”, „X dni po terminie”).
+ */
+/* Bootstrap maluje tło komórki (także hover) cieniem inset 9999px – dopisujemy go po przecinku,
+   inaczej pierwsza komórka straciłaby podświetlenie wiersza. Wartość z bootstrap.css (.table). */
+.wiersz-po-terminie > td:first-child {
+  box-shadow:
+    inset 3px 0 0 var(--c-danger),
+    inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, var(--bs-table-accent-bg)));
 }
 
 /* ---------------------------------------------------------------- Navbar */

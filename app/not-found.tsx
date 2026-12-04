@@ -9,8 +9,13 @@ export const metadata: Metadata = { title: "Nie znaleziono strony" };
 export default function NotFound() {
   return (
     <div className="container py-4">
-      <div className="text-center border rounded bg-body py-5 px-3">
-        <p className="text-body-secondary small mb-1">Błąd 404</p>
+      <div className="stan-pusty">
+        {/* Duży kod widzą wszyscy, ale czytnik ekranu go pomija (aria-hidden) – zamiast samego „404”
+            przeczyta pełne „Błąd 404” z ukrytego wizualnie akapitu pod nim. */}
+        <span className="stan-kod" aria-hidden="true">
+          404
+        </span>
+        <p className="visually-hidden">Błąd 404</p>
         <h1 className="h4 mb-2">Nie znaleziono strony</h1>
         <p className="text-body-secondary">Adres jest niepoprawny albo strona została usunięta.</p>
         <div className="d-flex flex-wrap justify-content-center gap-2">

@@ -39,7 +39,7 @@ export default function SprzetEdycja({ id }: { id: string }) {
 
   if (!poprawneId || wynik?.error?.status === 404) {
     return (
-      <div className="text-center border rounded bg-body py-5 px-3">
+      <div className="stan-pusty">
         <h1 className="h4 mb-2">Nie znaleziono sprzętu</h1>
         <p className="text-body-secondary">Sprzęt mógł zostać usunięty albo adres jest niepoprawny.</p>
         <Link href="/sprzet" className="btn btn-outline-primary">

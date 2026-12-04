@@ -73,7 +73,8 @@ export default function Pulpit() {
           {/* flex-column + mt-auto przy liczbie: gdy etykieta zawinie się na telefonie w dwie linie,
               liczby w sąsiednich kafelkach i tak stoją na tej samej wysokości (przy dolnej krawędzi). */}
           <div className="card-body d-flex flex-column">
-            <h2 className="h6 fw-normal text-body-secondary mb-2">
+            {/* etykieta: nazwa kafelka jak opis na przyrządzie, liczba pod nią jak odczyt. */}
+            <h2 className="etykieta mb-2">
               <Link href={href} className="stretched-link text-reset text-decoration-none">
                 {etykieta}
               </Link>
@@ -109,7 +110,7 @@ export default function Pulpit() {
           <li key={w.id} className="list-group-item py-3">
             <div className="d-flex flex-wrap justify-content-between align-items-start column-gap-3 row-gap-1">
               <div className="text-break">
-                <Link href={`/sprzet/${w.sprzet_id}`} className="fw-semibold">
+                <Link href={`/sprzet/${w.sprzet_id}`} className="link-wiersz">
                   {w.sprzet_nazwa}
                 </Link>
                 <span className="d-block small text-body-secondary">
@@ -118,7 +119,9 @@ export default function Pulpit() {
               </div>
               {/* Spóźnienie podane tekstem, nie tylko kolorem. */}
               <div className="small text-sm-end">
-                <span className="text-nowrap">Termin {w.termin_zwrotu}</span>
+                <span className="text-nowrap">
+                  Termin <span className="font-monospace">{w.termin_zwrotu}</span>
+                </span>
                 <span className="d-block fw-semibold text-danger-emphasis">
                   {dniTekst(dniPoTerminie(w.termin_zwrotu))} po terminie
                 </span>

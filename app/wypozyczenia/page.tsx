@@ -10,8 +10,11 @@ export const metadata: Metadata = { title: "Wypożyczenia" };
 export default function WypozyczeniaPage() {
   return (
     <div className="container py-4">
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <h1 className="h3 mb-0">Wypożyczenia</h1>
+      <div className="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+        <div>
+          <p className="etykieta mb-1">Panel opiekuna</p>
+          <h1 className="h3 mb-0">Wypożyczenia</h1>
+        </div>
         <Link href="/wypozyczenia/nowe" className="btn btn-primary">
           Wydaj sprzęt
         </Link>

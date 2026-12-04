@@ -11,7 +11,7 @@ import Pagination from "@/components/Pagination";
 import StatusBadge from "@/components/StatusBadge";
 import { useToast } from "@/components/ToastProvider";
 import { getWypozyczenia, zwrocWypozyczenie, type ApiError, type Lista, type Wypozyczenie } from "@/lib/api-client";
-import { dniPoTerminie, dniTekst, dzisiaj } from "@/lib/etykiety";
+import { dniPoTerminie, dniTekst, dzisiaj, pozycjeTekst } from "@/lib/etykiety";
 
 const PAGE_SIZE = 10;
 const DEBOUNCE_MS = 300;
@@ -134,12 +134,11 @@ export default function WypozyczeniaLista() {
   const maFiltry = Boolean(filters.q || filters.status);
 
   // Termin zwrotu; przy przeterminowanych dodatkowo „X dni po terminie” – informacja tekstem,
-  // nie tylko czerwonym kolorem wiersza. text-danger-emphasis ma wystarczający kontrast
-  // także na czerwonawym tle wiersza table-danger.
+  // nie tylko czerwonym paskiem przy wierszu.
   function renderTermin(w: Wypozyczenie) {
     return (
       <>
-        <span className="text-nowrap">{w.termin_zwrotu}</span>
+        <span className="text-nowrap font-monospace">{w.termin_zwrotu}</span>
         {w.status === "przeterminowane" && (
           <span className="d-block small fw-semibold text-danger-emphasis">
             {dniTekst(dniPoTerminie(w.termin_zwrotu))} po terminie
@@ -217,9 +216,18 @@ export default function WypozyczeniaLista() {
         {/* Od md: tabela. Wersja ukryta przez d-none nie trafia do czytnika ekranu.
             https://getbootstrap.com/docs/5.3/utilities/display/#hiding-elements */}
         <div className="d-none d-md-block">
-          <div className="table-responsive bg-body border rounded">
-            <table className="table align-middle mb-0">
+          <div className="table-responsive tabela-ramka">
+            <table className="table table-hover align-middle mb-0 tabela">
               <caption className="visually-hidden">Lista wypożyczeń, od najnowszych</caption>
+              {/* Stałe proporcje kolumn – jak w katalogu, kolumny nie „skaczą” przy filtrowaniu. */}
+              <colgroup>
+                <col style={{ width: "24%" }} />
+                <col style={{ width: "26%" }} />
+                <col style={{ width: "12%" }} />
+                <col style={{ width: "16%" }} />
+                <col style={{ width: "13%" }} />
+                <col style={{ width: "9%" }} />
+              </colgroup>
               <thead>
                 <tr>
                   <th scope="col">Sprzęt</th>
@@ -234,11 +242,11 @@ export default function WypozyczeniaLista() {
               </thead>
               <tbody>
                 {lista.data.map((w) => (
-                  // table-danger: czerwonawe tło całego wiersza – przeterminowane widać od razu.
-                  // https://getbootstrap.com/docs/5.3/content/tables/#variants
-                  <tr key={w.id} className={w.status === "przeterminowane" ? "table-danger" : undefined}>
+                  // wiersz-po-terminie (app/theme.css): czerwony pasek przy pierwszej komórce –
+                  // przeterminowane widać od razu, a tekst w wierszu zostaje na białym tle.
+                  <tr key={w.id} className={w.status === "przeterminowane" ? "wiersz-po-terminie" : undefined}>
                     <td>
-                      <Link href={`/sprzet/${w.sprzet_id}`} className="fw-semibold text-break">
+                      <Link href={`/sprzet/${w.sprzet_id}`} className="link-wiersz text-break">
                         {w.sprzet_nazwa}
                       </Link>
                     </td>
@@ -246,11 +254,11 @@ export default function WypozyczeniaLista() {
                       {w.osoba}
                       <span className="d-block small text-body-secondary">{w.email}</span>
                     </td>
-                    <td className="text-nowrap">{w.data_wydania}</td>
+                    <td className="text-nowrap font-monospace">{w.data_wydania}</td>
                     <td>{renderTermin(w)}</td>
                     <td>
                       <StatusBadge status={w.status} />
-                      {w.data_zwrotu && <span className="d-block small text-body-secondary">{w.data_zwrotu}</span>}
+                      {w.data_zwrotu && <span className="d-block small text-body-secondary font-monospace mt-1">{w.data_zwrotu}</span>}
                     </td>
                     <td className="text-end">{renderZwrotButton(w, "btn btn-sm btn-outline-primary")}</td>
                   </tr>
@@ -265,9 +273,9 @@ export default function WypozyczeniaLista() {
         <ul className="list-unstyled d-md-none d-grid gap-2 mb-0">
           {lista.data.map((w) => (
             <li key={w.id} className={w.status === "przeterminowane" ? "card border-danger" : "card"}>
-              <div className="card-body">
+              <div className="card-body py-3">
                 <div className="d-flex justify-content-between align-items-start gap-2">
-                  <Link href={`/sprzet/${w.sprzet_id}`} className="fw-semibold text-break">
+                  <Link href={`/sprzet/${w.sprzet_id}`} className="link-wiersz text-break">
                     {w.sprzet_nazwa}
                   </Link>
                   <StatusBadge status={w.status} />
@@ -276,8 +284,12 @@ export default function WypozyczeniaLista() {
                   {w.osoba} <span className="small text-body-secondary">· {w.email}</span>
                 </p>
                 <p className="small mb-0">
-                  Wydano {w.data_wydania} · termin {renderTermin(w)}
-                  {w.data_zwrotu && <span className="d-block text-body-secondary">Zwrócono {w.data_zwrotu}</span>}
+                  Wydano <span className="font-monospace">{w.data_wydania}</span> · termin {renderTermin(w)}
+                  {w.data_zwrotu && (
+                    <span className="d-block text-body-secondary">
+                      Zwrócono <span className="font-monospace">{w.data_zwrotu}</span>
+                    </span>
+                  )}
                 </p>
                 {renderZwrotButton(w, "btn btn-outline-primary w-100 mt-3")}
               </div>
@@ -299,24 +311,31 @@ export default function WypozyczeniaLista() {
 
   return (
     <>
-      <form role="search" className="bg-body border rounded p-3 mb-3" onSubmit={handleSearchSubmit}>
+      {/* Ten sam wygląd co FilterBar w katalogu (panel-narzedzi, lupa, licznik wyników). */}
+      <form role="search" className="panel-narzedzi mb-3" onSubmit={handleSearchSubmit}>
         <div className="row g-2 align-items-end">
           <div className="col-12 col-md-8 col-lg-6">
-            <label htmlFor={`${id}-q`} className="form-label small mb-1">
+            <label htmlFor={`${id}-q`} className="form-label">
               Szukaj
             </label>
-            <input
-              id={`${id}-q`}
-              type="search"
-              className="form-control"
-              placeholder="Osoba lub e-mail"
-              value={search}
-              maxLength={100}
-              onChange={(event) => setSearch(event.target.value)}
-            />
+            <div className="pole-szukaj">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="M15.5 15.5 21 21" />
+              </svg>
+              <input
+                id={`${id}-q`}
+                type="search"
+                className="form-control"
+                placeholder="Osoba lub e-mail"
+                value={search}
+                maxLength={100}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </div>
           </div>
           <div className="col-12 col-md-4 col-lg-3">
-            <label htmlFor={`${id}-status`} className="form-label small mb-1">
+            <label htmlFor={`${id}-status`} className="form-label">
               Status
             </label>
             <select
@@ -335,7 +354,11 @@ export default function WypozyczeniaLista() {
         {/* invisible zamiast warunkowego renderowania – przycisk zajmuje miejsce zawsze,
             więc lista nie przeskakuje po wybraniu filtra (jak w FilterBar). */}
         {/* px-0 py-1: cel kliknięcia min. 24 px wysokości (WCAG 2.2), jak w FilterBar. */}
-        <div className="mt-1 text-end">
+        <div className="d-flex justify-content-between align-items-center gap-2 mt-2">
+          {/* Licznik wyników ogłaszany przez czytnik ekranu po zmianie filtra – jak w FilterBar. */}
+          <p className="licznik mb-0" aria-live="polite">
+            {wynik?.lista ? `Wyniki: ${pozycjeTekst(wynik.lista.total)}` : ""}
+          </p>
           <button
             type="button"
             className={maFiltry ? "btn btn-link btn-sm px-0 py-1" : "btn btn-link btn-sm px-0 py-1 invisible"}
