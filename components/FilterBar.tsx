@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, type FormEvent } from "react";
-import { KATEGORIA_ETYKIETY, SORTOWANIE_ETYKIETY, STAN_ETYKIETY } from "@/lib/etykiety";
+import { KATEGORIA_ETYKIETY, pozycjeTekst, SORTOWANIE_ETYKIETY, STAN_ETYKIETY } from "@/lib/etykiety";
 
 // Pasek filtrów listy sprzętu. Komponent niczego nie pobiera i nie zna URL-a – dostaje bieżące
 // wartości w "values" i zgłasza zmiany rodzicowi. O tym, gdzie filtry są zapisane
@@ -30,13 +30,15 @@ type Props = {
   onSearchChange: (q: string) => void;
   onChange: (key: FilterKey, value: string) => void;
   onClear: () => void;
+  // Liczba wyników bieżącego wyszukiwania (undefined = jeszcze nieznana, np. pierwsze ładowanie).
+  resultCount?: number;
 };
 
 // Ile ms po ostatnim wpisanym znaku wysyłamy wyszukiwanie. Bez opóźnienia każde naciśnięcie
 // klawisza oznaczałoby osobne żądanie do API i zmianę URL.
 const DEBOUNCE_MS = 300;
 
-export default function FilterBar({ values, search, onSearchInput, onSearchChange, onChange, onClear }: Props) {
+export default function FilterBar({ values, search, onSearchInput, onSearchChange, onChange, onClear, resultCount }: Props) {
   // useId daje unikalne id do powiązania <label htmlFor> z polem.
   const id = useId();
 
@@ -60,25 +62,33 @@ export default function FilterBar({ values, search, onSearchInput, onSearchChang
   const maFiltry = Boolean(values.q || values.kategoria || values.stan || values.dostepny);
 
   return (
-    <form role="search" className="filter-bar bg-body border rounded p-3 mb-3" onSubmit={handleSubmit}>
+    // panel-narzedzi (app/theme.css): biała powierzchnia z ramką, wspólna dla pasków nad listami.
+    <form role="search" className="panel-narzedzi mb-3" onSubmit={handleSubmit}>
       <div className="row g-2 align-items-end">
         <div className="col-12 col-lg-4">
-          <label htmlFor={`${id}-q`} className="form-label small mb-1">
+          <label htmlFor={`${id}-q`} className="form-label">
             Szukaj
           </label>
-          <input
-            id={`${id}-q`}
-            type="search"
-            className="form-control"
-            placeholder="Nazwa lub numer seryjny"
-            value={search}
-            maxLength={100}
-            onChange={(event) => onSearchInput(event.target.value)}
-          />
+          {/* Lupa jest ozdobnikiem (aria-hidden) – pole ma już etykietę „Szukaj”. */}
+          <div className="pole-szukaj">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="M15.5 15.5 21 21" />
+            </svg>
+            <input
+              id={`${id}-q`}
+              type="search"
+              className="form-control"
+              placeholder="Nazwa lub numer seryjny"
+              value={search}
+              maxLength={100}
+              onChange={(event) => onSearchInput(event.target.value)}
+            />
+          </div>
         </div>
 
         <div className="col-6 col-md-3 col-lg-2">
-          <label htmlFor={`${id}-kategoria`} className="form-label small mb-1">
+          <label htmlFor={`${id}-kategoria`} className="form-label">
             Kategoria
           </label>
           <select
@@ -97,7 +107,7 @@ export default function FilterBar({ values, search, onSearchInput, onSearchChang
         </div>
 
         <div className="col-6 col-md-3 col-lg-2">
-          <label htmlFor={`${id}-stan`} className="form-label small mb-1">
+          <label htmlFor={`${id}-stan`} className="form-label">
             Stan
           </label>
           <select
@@ -116,7 +126,7 @@ export default function FilterBar({ values, search, onSearchInput, onSearchChang
         </div>
 
         <div className="col-6 col-md-3 col-lg-2">
-          <label htmlFor={`${id}-dostepny`} className="form-label small mb-1">
+          <label htmlFor={`${id}-dostepny`} className="form-label">
             Dostępność
           </label>
           <select
@@ -132,7 +142,7 @@ export default function FilterBar({ values, search, onSearchInput, onSearchChang
         </div>
 
         <div className="col-6 col-md-3 col-lg-2">
-          <label htmlFor={`${id}-sort`} className="form-label small mb-1">
+          <label htmlFor={`${id}-sort`} className="form-label">
             Sortowanie
           </label>
           <select
@@ -154,7 +164,12 @@ export default function FilterBar({ values, search, onSearchInput, onSearchChang
           ale nadal zajmuje miejsce – lista pod spodem nie przeskakuje po wybraniu filtra.
           visibility: hidden ukrywa go też przed czytnikiem ekranu i klawiaturą. */}
       {/* px-0 py-1 zamiast p-0: przycisk ma ok. 30 px wysokości – WCAG 2.2 wymaga celu min. 24×24 px. */}
-      <div className="mt-1 text-end">
+      <div className="d-flex justify-content-between align-items-center gap-2 mt-2">
+        {/* aria-live="polite": czytnik ekranu ogłosi nową liczbę wyników po zmianie filtra,
+            nie przerywając tego, co właśnie czyta. Pusty akapit trzyma wysokość wiersza. */}
+        <p className="licznik mb-0" aria-live="polite">
+          {resultCount === undefined ? "" : `Wyniki: ${pozycjeTekst(resultCount)}`}
+        </p>
         <button type="button" className={maFiltry ? "btn btn-link btn-sm px-0 py-1" : "btn btn-link btn-sm px-0 py-1 invisible"} onClick={onClear}>
           Wyczyść filtry
         </button>

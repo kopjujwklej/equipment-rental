@@ -11,8 +11,11 @@ export const metadata: Metadata = { title: "Sprzęt" };
 export default function SprzetPage() {
   return (
     <div className="container py-4">
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <h1 className="h3 mb-0">Sprzęt</h1>
+      <div className="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+        <div>
+          <p className="etykieta mb-1">Katalog</p>
+          <h1 className="h3 mb-0">Sprzęt</h1>
+        </div>
         <Link href="/sprzet/nowy" className="btn btn-primary">
           Dodaj sprzęt
         </Link>

@@ -3,17 +3,6 @@
  * Gęstość NISKA: duże odstępy między sekcjami, większy tekst. Panel opiekuna ma ciaśniejszy układ.
  */
 
-/* Mała etykieta nad nagłówkiem, pismem „przyrządowym”. Kolor szary ma kontrast 5.8:1. */
-.etykieta {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--c-muted);
-  margin-bottom: var(--space-3);
-}
-
 /* ---------------------------------------------------------------- Hero */
 
 /*

@@ -167,9 +167,18 @@ export default function SprzetLista() {
             ekranu i przez getByRole w Playwright, więc dwie wersje w DOM nie powodują duplikatów.
             https://getbootstrap.com/docs/5.3/utilities/display/#hiding-elements */}
         <div className="d-none d-md-block">
-          <div className="table-responsive bg-body border rounded">
-            <table className="table table-hover align-middle mb-0">
+          {/* tabela / tabela-ramka: wygląd tabel panelu z app/theme.css. */}
+          <div className="table-responsive tabela-ramka">
+            <table className="table table-hover align-middle mb-0 tabela">
               <caption className="visually-hidden">Lista sprzętu</caption>
+              {/* Stałe proporcje kolumn: bez nich przeglądarka dobiera szerokości do treści,
+                  więc kolumny „skakały” przy każdej zmianie filtra. */}
+              <colgroup>
+                <col style={{ width: "38%" }} />
+                <col style={{ width: "22%" }} />
+                <col style={{ width: "22%" }} />
+                <col style={{ width: "18%" }} />
+              </colgroup>
               <thead>
                 <tr>
                   <th scope="col">Nazwa</th>
@@ -182,11 +191,11 @@ export default function SprzetLista() {
                 {lista.data.map((s) => (
                   <tr key={s.id}>
                     <td>
-                      <Link href={`/sprzet/${s.id}`} className="fw-semibold text-break">
+                      <Link href={`/sprzet/${s.id}`} className="link-wiersz text-break">
                         {s.nazwa}
                       </Link>
                     </td>
-                    <td>{etykietaKategorii(s.kategoria)}</td>
+                    <td className="text-body-secondary">{etykietaKategorii(s.kategoria)}</td>
                     <td className="font-monospace small text-break">{s.numer_seryjny}</td>
                     <td>
                       <DostepnoscBadge dostepny={s.dostepny} stan={s.stan} />
@@ -202,17 +211,19 @@ export default function SprzetLista() {
             (większy cel dotyku). https://getbootstrap.com/docs/5.3/helpers/stretched-link/ */}
         <ul className="list-unstyled d-md-none d-grid gap-2 mb-0">
           {lista.data.map((s) => (
-            <li key={s.id} className="card sprzet-karta">
-              <div className="card-body">
+            // karta-link (app/theme.css): ramka w kolorze motywu i focus na całej karcie – jak na stronie startowej.
+            <li key={s.id} className="card karta-link">
+              <div className="card-body py-3">
                 <div className="d-flex justify-content-between align-items-start gap-2">
-                  <Link href={`/sprzet/${s.id}`} className="stretched-link fw-semibold text-break">
-                    {s.nazwa}
-                  </Link>
+                  <div className="text-break">
+                    <span className="etykieta d-block mb-1">{etykietaKategorii(s.kategoria)}</span>
+                    <Link href={`/sprzet/${s.id}`} className="stretched-link link-wiersz">
+                      {s.nazwa}
+                    </Link>
+                  </div>
                   <DostepnoscBadge dostepny={s.dostepny} stan={s.stan} />
                 </div>
-                <p className="small text-body-secondary mb-0 mt-1">
-                  {etykietaKategorii(s.kategoria)} · <span className="font-monospace text-break">{s.numer_seryjny}</span>
-                </p>
+                <p className="font-monospace small text-body-secondary text-break mb-0 mt-1">{s.numer_seryjny}</p>
               </div>
             </li>
           ))}
@@ -239,6 +250,7 @@ export default function SprzetLista() {
         onSearchChange={handleSearchChange}
         onChange={(key: FilterKey, value) => updateUrl({ [key]: value })}
         onClear={clearFilters}
+        resultCount={wynik?.lista?.total}
       />
       {renderContent()}
     </>

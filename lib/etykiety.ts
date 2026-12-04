@@ -69,3 +69,13 @@ export function dniPoTerminie(termin: string): number {
 export function dniTekst(n: number): string {
   return n === 1 ? "1 dzień" : `${n} dni`;
 }
+
+// Polska odmiana: 1 pozycja, 2–4 pozycje (ale 12–14 pozycji), 22 pozycje, 5 i 0 pozycji.
+// Reguła: końcówka 2–4 poza nastkami → „pozycje”, reszta (poza 1) → „pozycji”.
+export function pozycjeTekst(n: number): string {
+  if (n === 1) return "1 pozycja";
+  const jednosci = n % 10;
+  const dziesiatki = n % 100;
+  if (jednosci >= 2 && jednosci <= 4 && (dziesiatki < 12 || dziesiatki > 14)) return `${n} pozycje`;
+  return `${n} pozycji`;
+}
