@@ -26,7 +26,9 @@ co jest dostępne i kto przekroczył termin zwrotu, oraz blokuje ponowne wydanie
 | Bootstrap | 5.3.9 | B – UI | wygląd i responsywność interfejsu | siatka (`row`/`col-*`), Navbar, karty, tabele (`table-responsive`), formularze z walidacją (`is-invalid`, `invalid-feedback`), odznaki, Modal, Toast, Pagination, placeholdery, klasy `d-none`/`d-md-block`, własny motyw przez zmienne `--bs-*` (`app/theme.css`), `bootstrap.bundle` (JS) |
 | Playwright | | C – testy | _(część 3)_ | |
 
-Biblioteki pomocnicze: `better-sqlite3` (baza SQLite), `zod` 4 (walidacja danych i parametrów).
+Biblioteki pomocnicze: `better-sqlite3` (baza SQLite), `zod` 4 (walidacja danych i parametrów),
+`jose` 6 (podpisany token sesji opiekuna – standardowy JWT HS256 z datą ważności, bez własnej kryptografii
+i bez dodatkowych zależności). Hash hasła liczy wbudowany w Node.js `crypto.scrypt`, bez dodatkowej biblioteki.
 
 Katalog `.claude/skills/` zawiera zewnętrzne skille do Claude Code (pomoc przy projektowaniu interfejsu).
 Nie są częścią kodu aplikacji i aplikacja ich nie uruchamia.
@@ -53,6 +55,11 @@ Wersja produkcyjna: `npm run build && npm start`.
 | Zmienna | Opis |
 |---|---|
 | `DATABASE_PATH` | ścieżka do pliku bazy SQLite (domyślnie `./data/app.db`) |
+| `ADMIN_USER` | login opiekuna |
+| `ADMIN_PASSWORD_HASH` | hash hasła opiekuna – wygeneruj: `npm run hash-haslo -- "twoje-haslo"` i wklej wypisaną linię do `.env` |
+| `SESSION_SECRET` | klucz podpisu sesji, min. 32 losowe znaki – np. `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+
+Bez trzech zmiennych logowania aplikacja działa w trybie tylko do odczytu (logowanie zwraca błąd konfiguracji).
 
 Pozostałe polecenia: `npm run lint` (ESLint), `npm run typecheck` (`tsc --noEmit`).
 
@@ -70,6 +77,16 @@ Wszystkie odpowiedzi są w formacie JSON. Wspólne zasady:
 - `{id}` niebędące dodatnią liczbą całkowitą → **400**. Niepoprawny JSON w treści żądania → **400**.
 - Puste parametry zapytania (np. `?kategoria=`) są traktowane jak brak filtra.
 - Daty w formacie `YYYY-MM-DD`.
+- **Odczyt (GET) jest publiczny. Zmiany (POST, PUT, PATCH, DELETE) wymagają sesji opiekuna** – bez niej **401**
+  `{ "error": { "message": "Zaloguj się, aby zmieniać dane" } }`.
+
+### Sesja opiekuna
+
+| Metoda i ścieżka | Działanie | Parametry / treść | Kody |
+|---|---|---|---|
+| `POST /api/auth/logowanie` | logowanie, ustawia ciasteczko `sesja` (httpOnly, SameSite=Lax, 8 h) | `login`, `haslo` | 200, 400, 401 (zły login lub hasło), 500 (brak konfiguracji w `.env`) |
+| `POST /api/auth/wylogowanie` | usuwa ciasteczko sesji | – | 204 |
+| `GET /api/auth/sesja` | stan sesji: `{ "zalogowany": true, "login": "..." }` | – | 200 |
 
 ### Sprzęt
 
@@ -161,6 +178,11 @@ Każda strona obsługuje stan ładowania, błąd (z przyciskiem „Spróbuj pono
 | `/sprzet/[id]/edycja` | **Edycja sprzętu** – ten sam formularz co przy dodawaniu, wypełniony aktualnymi danymi. |
 | `/wypozyczenia` | **Lista wypożyczeń** – filtr statusu, wyszukiwarka po osobie i e-mailu, stronicowanie; przeterminowane wyróżnione kolorem i tekstem; akcja „Zwróć” z potwierdzeniem. |
 | `/wypozyczenia/nowe` | **Wydanie sprzętu** – lista wyboru zawiera tylko dostępny sprzęt, `?sprzetId=` wybiera go wstępnie, domyślnie data wydania = dziś, termin zwrotu = dziś + 7 dni. |
+| `/logowanie` | **Logowanie opiekuna** – po zalogowaniu powrót na stronę, z której przekierowano (`?next=`). |
+
+Strony z formularzami (`/sprzet/nowy`, `/sprzet/[id]/edycja`, `/wypozyczenia/nowe`) są dostępne tylko po zalogowaniu –
+bez sesji `proxy.ts` przekierowuje na `/logowanie`. Niezalogowany użytkownik widzi listy i szczegóły, ale bez
+przycisków zmieniających dane. W navbarze: „Zaloguj” albo „Wyloguj”.
 
 Nieistniejący adres pokazuje stronę „Nie znaleziono” (`app/not-found.tsx`), nieoczekiwany błąd – stronę
 błędu z przyciskiem ponowienia (`app/error.tsx`). Po każdej zmianie danych pojawia się komunikat (toast).
@@ -195,6 +217,12 @@ zwykłym `npm audit fix` (zmiana tylko w `package-lock.json`, bez `--force` i be
   `base-uri 'self'`, `form-action 'self'`, `object-src 'none'`; wyłączony nagłówek `X-Powered-By`.
   CSP celowo nie zawiera `script-src` – Next.js wstawia skrypty inline, więc pełna CSP wymagałaby nonce
   generowanego dla każdego żądania ([dokumentacja](https://nextjs.org/docs/app/guides/content-security-policy)).
+- **Logowanie opiekuna** (`lib/auth.ts`, `lib/haslo.ts`, `proxy.ts`): hasło tylko jako hash `scrypt` z losową
+  solą w `.env`, porównanie w stałym czasie (`timingSafeEqual`), jeden komunikat dla złego loginu i hasła.
+  Sesja to JWT podpisany `SESSION_SECRET` (tylko HS256, ważność 8 h) w ciasteczku `httpOnly` (niedostępne dla
+  JavaScriptu), `SameSite=Lax` (ochrona przed CSRF), `Secure` przy HTTPS. Ochrona dwuwarstwowa: `proxy.ts`
+  (przekierowanie stron, 401 dla API) i dodatkowo `requireSession()` w każdym handlerze zmieniającym dane.
+  Parametr `?next=` po logowaniu przyjmuje tylko ścieżki wewnętrzne (ochrona przed open redirect).
 - **Ochrona przed XSS**: React ucieka (escape) wszystkie wartości wstawiane do HTML; kod nie używa
   `dangerouslySetInnerHTML`.
 - **Sekrety i dane poza repozytorium**: `.env` i pliki bazy (`data/*.db`) są w `.gitignore`;
@@ -210,13 +238,13 @@ zwykłym `npm audit fix` (zmiana tylko w `package-lock.json`, bez `--force` i be
 
 | Kategoria | Jak projekt się do niej odnosi |
 |---|---|
-| A01 Broken Access Control | **Brak kontroli dostępu** – każdy może zmieniać dane. Logowanie opiekuna to element dodatkowy (zadanie 3.4). |
+| A01 Broken Access Control | Zmiany danych tylko z ważną sesją opiekuna: `proxy.ts` + `requireSession()` w każdym handlerze POST/PUT/PATCH/DELETE (test: POST bez sesji → 401). Odczyt celowo publiczny. Jedna rola (opiekun) – brak podziału uprawnień. |
 | A02 Security Misconfiguration | Nagłówki bezpieczeństwa, wyłączony `X-Powered-By`, testy na wersji produkcyjnej (`build` + `start`). |
 | A03 Software Supply Chain Failures | `package-lock.json` w repozytorium, `npm audit` bez podatności, minimum zależności (uzasadniana każda nowa). |
-| A04 Cryptographic Failures | Aplikacja nie przechowuje haseł ani danych płatniczych; jedyne dane osobowe to imię, nazwisko i e-mail. Na produkcji wymagany HTTPS (poza zakresem projektu). |
+| A04 Cryptographic Failures | Hasło opiekuna tylko jako hash `scrypt` (w `.env`, nie w bazie); brak danych płatniczych; jedyne dane osobowe to imię, nazwisko i e-mail. Na produkcji wymagany HTTPS (poza zakresem projektu). |
 | A05 Injection | SQL tylko z parametrami `?`, biała lista sortowania, ucieczka znaków `LIKE`, automatyczne escapowanie w React. |
 | A06 Insecure Design | Reguły biznesowe sprawdzane na serwerze w transakcji i dodatkowo wymuszane przez bazę (indeks `jedno_aktywne`, klucze obce). |
-| A07 Authentication Failures | Brak uwierzytelniania (jak w A01) – planowane w zadaniu 3.4. |
+| A07 Authentication Failures | Hash `scrypt` z solą, porównanie w stałym czasie, ten sam komunikat dla złego loginu i hasła, podpisany token z datą ważności, ciasteczko `httpOnly`. Brak limitu prób logowania – świadome ograniczenie (do dodania przy wdrożeniu publicznym). |
 | A08 Software or Data Integrity Failures | Walidacja wszystkich danych wejściowych schematami Zod, zablokowane wersje zależności w lockfile. |
 | A09 Security Logging and Alerting Failures | Tylko standardowe logi serwera Next.js – świadome ograniczenie projektu studenckiego. |
 | A10 Mishandling of Exceptional Conditions | Każdy błąd ma określony kod (400/404/409) i czytelny komunikat; zły JSON i złe id obsłużone jawnie; UI pokazuje stan błędu z przyciskiem ponowienia. |
