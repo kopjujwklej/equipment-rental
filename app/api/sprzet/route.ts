@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireSession } from "@/lib/auth";
 import { db, isUniqueError, likeContains } from "@/lib/db";
 import { jsonError, readJson, readQuery, zodToFields } from "@/lib/http";
 import { sprzetCreateSchema, sprzetQuerySchema } from "@/lib/validation";
@@ -63,6 +64,9 @@ export async function GET(request: Request) {
 
 // POST /api/sprzet – dodanie sprzętu.
 export async function POST(request: Request) {
+  const brakSesji = await requireSession(request);
+  if (brakSesji) return brakSesji;
+
   const body = await readJson(request);
   if (body instanceof NextResponse) return body;
 

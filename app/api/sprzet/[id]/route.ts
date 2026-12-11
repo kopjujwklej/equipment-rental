@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireSession } from "@/lib/auth";
 import { db, isUniqueError } from "@/lib/db";
 import { jsonError, parseId, readJson, zodToFields } from "@/lib/http";
 import { sprzetUpdateSchema } from "@/lib/validation";
@@ -23,6 +24,9 @@ export async function GET(_request: Request, { params }: Context) {
 
 // PUT /api/sprzet/{id} – pełna edycja.
 export async function PUT(request: Request, { params }: Context) {
+  const brakSesji = await requireSession(request);
+  if (brakSesji) return brakSesji;
+
   const id = parseId((await params).id);
   if (id instanceof NextResponse) return id;
 
@@ -61,7 +65,10 @@ export async function PUT(request: Request, { params }: Context) {
 }
 
 // DELETE /api/sprzet/{id} – usunięcie; tylko sprzęt bez historii wypożyczeń.
-export async function DELETE(_request: Request, { params }: Context) {
+export async function DELETE(request: Request, { params }: Context) {
+  const brakSesji = await requireSession(request);
+  if (brakSesji) return brakSesji;
+
   const id = parseId((await params).id);
   if (id instanceof NextResponse) return id;
 

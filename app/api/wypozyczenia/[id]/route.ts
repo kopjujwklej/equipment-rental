@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { jsonError, parseId, readJson, zodToFields } from "@/lib/http";
 import { wypozyczeniePatchSchema } from "@/lib/validation";
@@ -24,6 +25,9 @@ export async function GET(_request: Request, { params }: Context) {
 // PATCH /api/wypozyczenia/{id} – częściowa edycja (osoba, email, termin, uwagi)
 // i/lub zwrot (data_zwrotu). Pola, których nie wysłano, zostają bez zmian.
 export async function PATCH(request: Request, { params }: Context) {
+  const brakSesji = await requireSession(request);
+  if (brakSesji) return brakSesji;
+
   const id = parseId((await params).id);
   if (id instanceof NextResponse) return id;
 
@@ -81,7 +85,10 @@ export async function PATCH(request: Request, { params }: Context) {
 }
 
 // DELETE /api/wypozyczenia/{id} – usunięcie błędnego wpisu.
-export async function DELETE(_request: Request, { params }: Context) {
+export async function DELETE(request: Request, { params }: Context) {
+  const brakSesji = await requireSession(request);
+  if (brakSesji) return brakSesji;
+
   const id = parseId((await params).id);
   if (id instanceof NextResponse) return id;
 
