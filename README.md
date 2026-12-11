@@ -167,7 +167,59 @@ błędu z przyciskiem ponowienia (`app/error.tsx`). Po każdej zmianie danych po
 
 ## 7. Bezpieczeństwo
 
-_(część 3 – wynik `npm audit` z komentarzem, zastosowane zabezpieczenia)_
+### Audyt zależności (`npm audit`)
+
+| Data | Wynik |
+|---|---|
+| 2026-12-11, przed poprawką | 1 podatność **low** – `minimatch` 11.0.6–11.0.9 ([GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w)) |
+| 2026-12-11, po `npm audit fix` | `found 0 vulnerabilities` |
+
+Komentarz: `minimatch` był zależnością pośrednią ESLint-a (`@typescript-eslint/typescript-estree`), czyli
+narzędzia deweloperskiego, które nie trafia do działającej aplikacji. Mimo to podatność została usunięta
+zwykłym `npm audit fix` (zmiana tylko w `package-lock.json`, bez `--force` i bez zmian łamiących zgodność).
+
+### Zastosowane zabezpieczenia
+
+- **Zapytania SQL wyłącznie parametryzowane** (`?` w `db.prepare(...)`). Jedyne fragmenty SQL budowane w kodzie
+  to stałe teksty: warunki WHERE z `?` oraz sortowanie wybierane z białej listy `ORDER_BY`
+  (`app/api/sprzet/route.ts`) – wartość z URL nigdy nie trafia do treści zapytania. Fraza wyszukiwania w `LIKE`
+  ma zneutralizowane znaki `%` i `_` (`likeContains` w `lib/db.ts`).
+- **Walidacja na serwerze na każdym endpoincie**, niezależna od formularzy: schematy Zod (`lib/validation.ts`)
+  dla treści żądań i parametrów zapytań, `parseId` (id tylko jako dodatnia liczba całkowita) i `readJson`
+  (niepoprawny JSON → 400) w `lib/http.ts`.
+- **Reguły biznesowe w transakcji** (`db.transaction`) i dodatkowo w bazie: unikalny indeks `jedno_aktywne`
+  blokuje dwa aktywne wypożyczenia jednego sprzętu, klucze obce z `ON DELETE RESTRICT`.
+- **Nagłówki bezpieczeństwa** (`next.config.ts`, sprawdzane testem `tests/api/naglowki.spec.ts`):
+  `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`,
+  `Permissions-Policy` (bez kamery, mikrofonu, lokalizacji), `Content-Security-Policy` z `frame-ancestors 'none'`,
+  `base-uri 'self'`, `form-action 'self'`, `object-src 'none'`; wyłączony nagłówek `X-Powered-By`.
+  CSP celowo nie zawiera `script-src` – Next.js wstawia skrypty inline, więc pełna CSP wymagałaby nonce
+  generowanego dla każdego żądania ([dokumentacja](https://nextjs.org/docs/app/guides/content-security-policy)).
+- **Ochrona przed XSS**: React ucieka (escape) wszystkie wartości wstawiane do HTML; kod nie używa
+  `dangerouslySetInnerHTML`.
+- **Sekrety i dane poza repozytorium**: `.env` i pliki bazy (`data/*.db`) są w `.gitignore`;
+  `.env.example` zawiera tylko nazwy zmiennych. Historia gita sprawdzona:
+  - `git log --all --oneline -- .env "data/*.db"` → brak wyników (pliki nigdy nie zostały zacommitowane),
+  - `git log -p --all | grep -i -E "password|secret|api[_-]?key"` → trafienia wyłącznie w dokumentacji
+    skilli w `.claude/skills/` (przykłady typu `GEMINI_API_KEY="your-key"`, nazwy pól formularzy) – żadnych
+    prawdziwych haseł ani kluczy.
+- **Błędy bez szczegółów technicznych**: API zwraca jednolity format `{ error: { message, fields? } }`
+  z kodami 400/404/409; nieobsłużony wyjątek w wersji produkcyjnej daje ogólne 500 bez stack trace.
+
+### OWASP Top 10 (2025)
+
+| Kategoria | Jak projekt się do niej odnosi |
+|---|---|
+| A01 Broken Access Control | **Brak kontroli dostępu** – każdy może zmieniać dane. Logowanie opiekuna to element dodatkowy (zadanie 3.4). |
+| A02 Security Misconfiguration | Nagłówki bezpieczeństwa, wyłączony `X-Powered-By`, testy na wersji produkcyjnej (`build` + `start`). |
+| A03 Software Supply Chain Failures | `package-lock.json` w repozytorium, `npm audit` bez podatności, minimum zależności (uzasadniana każda nowa). |
+| A04 Cryptographic Failures | Aplikacja nie przechowuje haseł ani danych płatniczych; jedyne dane osobowe to imię, nazwisko i e-mail. Na produkcji wymagany HTTPS (poza zakresem projektu). |
+| A05 Injection | SQL tylko z parametrami `?`, biała lista sortowania, ucieczka znaków `LIKE`, automatyczne escapowanie w React. |
+| A06 Insecure Design | Reguły biznesowe sprawdzane na serwerze w transakcji i dodatkowo wymuszane przez bazę (indeks `jedno_aktywne`, klucze obce). |
+| A07 Authentication Failures | Brak uwierzytelniania (jak w A01) – planowane w zadaniu 3.4. |
+| A08 Software or Data Integrity Failures | Walidacja wszystkich danych wejściowych schematami Zod, zablokowane wersje zależności w lockfile. |
+| A09 Security Logging and Alerting Failures | Tylko standardowe logi serwera Next.js – świadome ograniczenie projektu studenckiego. |
+| A10 Mishandling of Exceptional Conditions | Każdy błąd ma określony kod (400/404/409) i czytelny komunikat; zły JSON i złe id obsłużone jawnie; UI pokazuje stan błędu z przyciskiem ponowienia. |
 
 ## 8. Zrzuty ekranu
 
