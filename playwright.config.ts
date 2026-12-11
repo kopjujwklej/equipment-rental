@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { hashPassword } from "./lib/haslo";
 
 // Konfiguracja testów Playwright.
 // Wzorowane na: https://playwright.dev/docs/test-configuration
@@ -8,6 +9,15 @@ import { defineConfig, devices } from "@playwright/test";
 // i nie mogą przypadkiem połączyć się z serwerem deweloperskim.
 export const TEST_DB_PATH = "./data/test.db";
 const PORT = 3100;
+
+// Dane logowania opiekuna TYLKO dla testów – serwer testowy dostaje je przez zmienne środowiskowe
+// (wygrywają z .env), więc testy nie zależą od prawdziwego hasła i działają też na CI bez .env.
+// To nie są sekrety: działają wyłącznie na lokalnym serwerze testowym z bazą data/test.db.
+export const TEST_LOGIN = "opiekun-test";
+export const TEST_HASLO = "haslo-testowe-123";
+const TEST_SESSION_SECRET = "sekret-sesji-tylko-do-testow-playwright-0123456789";
+// Plik z ciasteczkiem sesji zapisywany w tests/global-setup.ts (katalog jest w .gitignore).
+export const AUTH_FILE = "playwright/.auth/opiekun.json";
 
 export default defineConfig({
   testDir: "./tests",
@@ -32,6 +42,10 @@ export default defineConfig({
     // Podgląd: npx playwright show-trace test-results/.../trace.zip
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // Każdy test startuje jako zalogowany opiekun (ciasteczko sesji z global-setup).
+    // Testy sprawdzające brak sesji nadpisują to przez test.use({ storageState: ... }).
+    // Źródło: https://playwright.dev/docs/auth
+    storageState: AUTH_FILE,
   },
 
   // Zgodnie z zadaniem tylko Chromium – wystarcza do zaliczenia, a przebieg jest szybszy.
@@ -44,7 +58,14 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     // Next.js wczytuje .env, ale NIE nadpisuje zmiennych już ustawionych w procesie,
     // więc ta wartość wygrywa z DATABASE_PATH z pliku .env.
-    env: { DATABASE_PATH: TEST_DB_PATH },
+    // Hash liczony przy starcie testów (losowa sól za każdym razem – to nie przeszkadza,
+    // bo sprawdzane jest hasło, a nie konkretny hash).
+    env: {
+      DATABASE_PATH: TEST_DB_PATH,
+      ADMIN_USER: TEST_LOGIN,
+      ADMIN_PASSWORD_HASH: hashPassword(TEST_HASLO),
+      SESSION_SECRET: TEST_SESSION_SECRET,
+    },
     // Zawsze własny serwer – ponowne użycie działającego mogłoby oznaczać starą wersję kodu
     // albo serwer podłączony do innej bazy.
     reuseExistingServer: false,
