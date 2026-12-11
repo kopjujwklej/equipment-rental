@@ -1,0 +1,57 @@
+# Testy przy każdym pushu i pull requeście: ESLint, TypeScript, Playwright.
+# Składnia: https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions
+# Playwright na CI: https://playwright.dev/docs/ci-intro
+#
+# Sekrety nie są potrzebne: testy uruchamiają własny serwer z bazą data/test.db i testowymi
+# danymi logowania z playwright.config.ts.
+
+name: Testy
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Pobranie kodu
+        uses: actions/checkout@v4
+
+      # Wersja Node.js z .nvmrc (ta sama co lokalnie). cache: npm zapamiętuje pobrane paczki
+      # między uruchomieniami (klucz to package-lock.json) – instalacja jest szybsza.
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalacja zależności
+        run: npm ci
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      # Tylko Chromium (jak w playwright.config.ts); --with-deps instaluje biblioteki systemowe przeglądarki.
+      - name: Przeglądarka Playwright
+        run: npx playwright install --with-deps chromium
+
+      # GitHub Actions ustawia CI=true – config wtedy blokuje test.only i daje jedną powtórkę testu.
+      - name: Testy Playwright
+        run: npm test
+
+      # Raport HTML i ślady (trace) tylko przy błędzie – do pobrania w zakładce Actions → Artifacts.
+      - name: Raport z testów
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raport-playwright
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
