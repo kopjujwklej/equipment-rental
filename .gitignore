@@ -39,3 +39,23 @@ __pycache__/
 
 # logi Playwright MCP
 .playwright-mcp/
+
+# kopie skilli UI wygenerowane dla innych asystentów AI (źródło jest w .claude/skills)
+.agents/
+.augment/
+.codebuddy/
+.codewhale/
+.continue/
+.cursor/
+.factory/
+.gemini/
+.kilocode/
+.kiro/
+.opencode/
+.qoder/
+.roo/
+.trae/
+.warp/
+.windsurf/
+# tylko prompts/ – reszta .github/ (workflow CI) ma trafić do repozytorium
+.github/prompts/
