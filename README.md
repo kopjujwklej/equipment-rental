@@ -1,5 +1,7 @@
 # Wypożyczalnia sprzętu koła naukowego
 
+[![Testy](https://github.com/kopjujwklej/equipment-rental/actions/workflows/test.yml/badge.svg)](https://github.com/kopjujwklej/equipment-rental/actions/workflows/test.yml)
+
 Projekt zaliczeniowy z przedmiotu **Frameworki programowania** (Informatyka, sem. VII, 2026/2027).
 
 ## 1. Opis projektu
@@ -63,9 +65,39 @@ Bez trzech zmiennych logowania aplikacja działa w trybie tylko do odczytu (logo
 
 Pozostałe polecenia: `npm run lint` (ESLint), `npm run typecheck` (`tsc --noEmit`).
 
+### Docker
+
+```bash
+docker compose up --build      # http://localhost:3000
+docker compose down            # zatrzymanie (dane zostają)
+docker compose down -v         # zatrzymanie i USUNIĘCIE bazy
+```
+
+- `Dockerfile` – budowanie wieloetapowe: instalacja zależności → `next build` w trybie `standalone`
+  (`BUILD_STANDALONE=1`) → mały obraz końcowy `node:22-bookworm-slim` z samym `server.js` i potrzebnymi plikami.
+  Aplikacja działa jako użytkownik `nextjs` (uid 1001), nie root.
+- `docker-compose.yml` – dane logowania z lokalnego `.env` (`env_file`), baza w nazwanym wolumenie `dane`
+  (`/app/data`). Dane przetrwają `docker compose restart` oraz `down` + `up`; znikają dopiero po `down -v`.
+- `.dockerignore` – `.env` i pliki bazy nigdy nie trafiają do obrazu.
+- Baza w kontenerze startuje pusta (`npm run seed` wymaga narzędzi deweloperskich, których nie ma w obrazie) –
+  sprzęt dodaje się przez interfejs po zalogowaniu.
+
 ## 5. Uruchomienie testów
 
-_(część 3)_
+```bash
+npx playwright install chromium   # jednorazowo – przeglądarka do testów
+npm test                          # wszystkie testy (build + start wersji produkcyjnej na porcie 3100)
+npm run test:ui                   # tryb interaktywny
+```
+
+Testy używają osobnej bazy `data/test.db` (czyszczonej i seedowanej przed każdym przebiegiem) i własnych,
+testowych danych logowania opiekuna – nie wymagają pliku `.env`.
+
+### Ciągła integracja (GitHub Actions)
+
+`.github/workflows/test.yml` uruchamia się przy każdym pushu i pull requeście: `npm ci` (z cache npm),
+ESLint, `tsc --noEmit`, instalacja Chromium i `npm test`. Gdy testy nie przejdą, raport HTML Playwrighta
+i ślady (trace) są do pobrania w zakładce **Actions → wybrany przebieg → Artifacts** (`raport-playwright`).
 
 ## 6. API
 
