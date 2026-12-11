@@ -47,7 +47,17 @@ function createConnection(): Database.Database {
 
   // WAL: odczyty nie blokują zapisu – zalecane w dokumentacji better-sqlite3.
   // Źródło: https://github.com/WiseLibs/better-sqlite3/blob/master/docs/performance.md
-  db.pragma("journal_mode = WAL");
+  //
+  // SQLITE_BUSY ignorujemy: `next build` otwiera bazę w kilku procesach naraz i przy NOWYM pliku
+  // wszystkie próbują przełączyć go na WAL. Przełączenie wymaga wyłącznej blokady, więc SQLite
+  // od razu (bez czekania) odmawia pozostałym. Tryb WAL zapisuje się w samym pliku bazy, więc
+  // wystarczy, że zrobi to jeden proces – reszta i tak będzie korzystać z WAL.
+  // https://www.sqlite.org/wal.html#persistence_of_wal_mode
+  try {
+    db.pragma("journal_mode = WAL");
+  } catch (err) {
+    if (!(err instanceof Error && "code" in err && err.code === "SQLITE_BUSY")) throw err;
+  }
 
   db.exec(SCHEMA);
   return db;
