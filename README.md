@@ -56,8 +56,8 @@ Wersja produkcyjna: `npm run build && npm start`.
 | Zmienna | Opis |
 |---|---|
 | `DATABASE_PATH` | ścieżka do pliku bazy SQLite (domyślnie `./data/app.db`) |
-| `ADMIN_USER` | login opiekuna |
-| `ADMIN_PASSWORD_HASH` | hash hasła opiekuna – wygeneruj: `npm run hash-haslo -- "twoje-haslo"` i wklej wypisaną linię do `.env` |
+| `ADMIN_USER` | login opiekuna - Admin|
+| `ADMIN_PASSWORD_HASH` | hash hasła opiekuna – wygeneruj: `npm run hash-haslo -- "twoje-haslo"` i wklej wypisaną linię do `.env` DEFAULT - Admin123|
 | `SESSION_SECRET` | klucz podpisu sesji, min. 32 losowe znaki – np. `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 
 Bez trzech zmiennych logowania aplikacja działa w trybie tylko do odczytu (logowanie zwraca błąd konfiguracji).
