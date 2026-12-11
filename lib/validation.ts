@@ -66,6 +66,15 @@ export const wypozyczenieCreateSchema = z
     error: TERMIN_PRZED_WYDANIEM,
   });
 
+// ---------- Logowanie opiekuna ----------
+
+// Hasła nie przycinamy (trim) – spacja może być jego częścią. Limit długości chroni przed
+// wysłaniem ogromnego tekstu do kosztownej funkcji scrypt.
+export const loginSchema = z.object({
+  login: z.string(WYMAGANE).trim().min(1, "Podaj login").max(100, "Login może mieć najwyżej 100 znaków"),
+  haslo: z.string(WYMAGANE).min(1, "Podaj hasło").max(200, "Hasło może mieć najwyżej 200 znaków"),
+});
+
 // ---------- Parametry list (query string) ----------
 
 // Parametry z URL są zawsze tekstem, więc liczby zamieniamy przez z.coerce.number().
