@@ -32,10 +32,6 @@ Biblioteki pomocnicze: React 19.3.1 (komponenty, hooki, kontekst), TypeScript 5.
 (baza SQLite), `zod` 4.6.7 (walidacja danych i parametrów – te same schematy na serwerze i w formularzach),
 `jose` 6.3.1 (podpisany token sesji opiekuna – standardowy JWT HS256 z datą ważności, bez własnej kryptografii
 i bez dodatkowych zależności). Hash hasła liczy wbudowany w Node.js `crypto.scrypt`, bez dodatkowej biblioteki.
-
-Katalog `.claude/skills/` zawiera zewnętrzne skille do Claude Code (pomoc przy projektowaniu interfejsu).
-Nie są częścią kodu aplikacji i aplikacja ich nie uruchamia.
-
 ## 3. Wymagania
 
 - Node.js 20.9+ (zalecany 22, patrz `.nvmrc`)
@@ -264,8 +260,8 @@ zwykłym `npm audit fix` (zmiana tylko w `package-lock.json`, bez `--force` i be
   `.env.example` zawiera tylko nazwy zmiennych. Historia gita sprawdzona:
   - `git log --all --oneline -- .env "data/*.db"` → brak wyników (pliki nigdy nie zostały zacommitowane),
   - `git log -p --all | grep -i -E "password|secret|api[_-]?key"` → trafienia wyłącznie w dokumentacji
-    skilli w `.claude/skills/` (przykłady typu `GEMINI_API_KEY="your-key"`, nazwy pól formularzy) – żadnych
-    prawdziwych haseł ani kluczy.
+    zewnętrznych skilli asystenta AI, które były wcześniej w repozytorium (`.claude/skills/`, obecnie usunięte)
+    – przykłady typu `GEMINI_API_KEY="your-key"`, nazwy pól formularzy; żadnych prawdziwych haseł ani kluczy.
 - **Błędy bez szczegółów technicznych**: API zwraca jednolity format `{ error: { message, fields? } }`
   z kodami 400/404/409; nieobsłużony wyjątek w wersji produkcyjnej daje ogólne 500 bez stack trace.
 

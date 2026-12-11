@@ -48,7 +48,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS jedno_aktywne
 
 ## 3. API REST
 
-Wszystkie odpowiedzi w JSON. Format błędu i listy – patrz `CLAUDE.md`.
+Wszystkie odpowiedzi w JSON.
+Błąd: `{ "error": { "message": "...", "fields": { "pole": "komunikat" } } }` (`fields` tylko przy walidacji).
+Lista: `{ "data": [...], "page": 1, "pageSize": 10, "total": 42 }`.
 
 ### Sprzęt
 

@@ -31,8 +31,9 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
-# lokalne ustawienia Claude Code
-.claude/settings.local.json
+# pliki asystenta Claude Code (zasady pracy, komendy, skille) – tylko lokalnie, poza repozytorium
+CLAUDE.md
+.claude/
 
 # Python (cache skryptów skilli w .claude/skills)
 __pycache__/

@@ -8,6 +8,6 @@ export default defineConfig([
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "playwright-report/**", "test-results/**"]),
   // Skille asystentów AI (skrypty .cjs z require()) i logi przeglądarki – to nie jest kod aplikacji.
   // ".*/skills/**" = podkatalog skills w dowolnym katalogu z kropką (.claude, .cursor, .windsurf…).
-  // Nie ignorujemy całych .claude ani .github: .claude/commands i .github/workflows (CI) to część projektu.
+  // Katalogi te są poza repozytorium (.gitignore), ale mogą leżeć lokalnie – ESLint ich nie sprawdza.
   globalIgnores([".*/skills/**", ".github/prompts/**", ".kiro/**", ".playwright-mcp/**"]),
 ]);
