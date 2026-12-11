@@ -1,0 +1,45 @@
+# Pliki, które NIE trafiają do kontekstu budowania obrazu Dockera.
+# Najważniejsze: sekrety (.env) i baza danych nigdy nie mogą znaleźć się w obrazie.
+
+# sekrety – wartości podaje się przy uruchomieniu (env_file w docker-compose.yml)
+.env
+.env.*
+!.env.example
+
+# baza danych – w kontenerze leży na wolumenie
+data/*.db
+data/*.db-*
+
+# instalowane / budowane od nowa w obrazie
+node_modules
+.next
+
+# niepotrzebne do działania aplikacji
+.git
+tests
+test-results
+playwright-report
+blob-report
+playwright
+docs
+*.md
+.claude
+.github
+.vscode
+.agents
+.augment
+.codebuddy
+.codewhale
+.continue
+.cursor
+.factory
+.gemini
+.kilocode
+.kiro
+.opencode
+.qoder
+.roo
+.trae
+.warp
+.windsurf
+.playwright-mcp

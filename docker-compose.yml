@@ -1,0 +1,21 @@
+# Uruchomienie: docker compose up --build   →   http://localhost:3000
+# Dokumentacja pliku: https://docs.docker.com/reference/compose-file/
+
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    # Dane logowania opiekuna z lokalnego .env (plik nie trafia do obrazu ani do gita).
+    # DATABASE_PATH ustawia Dockerfile – ścieżka musi wskazywać na wolumen niżej.
+    env_file: .env
+    environment:
+      DATABASE_PATH: /app/data/app.db
+    volumes:
+      # Nazwany wolumen: baza przetrwa restart, a także usunięcie i ponowne utworzenie kontenera.
+      # Znika dopiero po `docker compose down -v`.
+      - dane:/app/data
+    restart: unless-stopped
+
+volumes:
+  dane:
