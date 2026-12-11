@@ -37,7 +37,9 @@ function createConnection(): Database.Database {
 
   // better-sqlite3 sam utworzy plik bazy, ale nie katalog – bez tego świeży klon repo
   // (bez katalogu data/) kończyłby się błędem "Cannot open database".
-  fs.mkdirSync(path.dirname(path.resolve(dbPath)), { recursive: true });
+  // turbopackIgnore: ścieżka jest znana dopiero w czasie działania (z env), a bez tego komentarza
+  // build „na wszelki wypadek” dołączał do wyniku cały projekt (ostrzeżenie Turbopacka przy next build).
+  fs.mkdirSync(path.dirname(path.resolve(/*turbopackIgnore: true*/ dbPath)), { recursive: true });
 
   const db = new Database(dbPath);
 

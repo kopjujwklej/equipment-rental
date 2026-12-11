@@ -28,6 +28,12 @@ const nextConfig: NextConfig = {
   // better-sqlite3 to natywny moduł Node.js – nie może być bundlowany, ładujemy go z node_modules.
   serverExternalPackages: ["better-sqlite3"],
 
+  // Tryb "standalone": build zawiera minimalny serwer (server.js) i tylko potrzebne pliki z node_modules –
+  // obraz Dockera jest dzięki temu kilka razy mniejszy. Włączany tylko w Dockerfile (BUILD_STANDALONE=1),
+  // bo przy nim `next start` (lokalnie, w testach i CI) wypisuje ostrzeżenie, że należy używać server.js.
+  // https://nextjs.org/docs/app/api-reference/config/next-config-js/output
+  output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
+
   // Bez nagłówka „X-Powered-By: Next.js” – nie zdradzamy, na czym działa aplikacja.
   poweredByHeader: false,
 
