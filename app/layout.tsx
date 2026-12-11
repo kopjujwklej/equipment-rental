@@ -6,6 +6,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "./theme.css";
 import BootstrapClient from "@/components/BootstrapClient";
 import Navbar from "@/components/Navbar";
+import SessionProvider from "@/components/SessionProvider";
 import ToastProvider from "@/components/ToastProvider";
 
 // Fonty przez next/font (część Next.js, bez dodatkowej zależności): pliki są pobierane przy buildzie
@@ -49,23 +50,26 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* ToastProvider jest komponentem klienckim, ale layout zostaje serwerowy:
             children przekazane z serwera są renderowane na serwerze mimo to. */}
         <ToastProvider>
-          <Navbar />
-          {/* Bez klasy container: strona startowa ma sekcje na całą szerokość ekranu, więc każda
-              strona sama decyduje o swoim kontenerze (strony panelu: <div className="container py-4">).
-              flex-grow-1 dopycha stopkę do dołu ekranu przy krótkiej treści. */}
-          <main id="tresc" className="flex-grow-1">
-            {children}
-          </main>
-          <footer className="stopka small">
-            <div className="container d-flex flex-wrap align-items-center justify-content-between column-gap-4 py-2">
-              <span className="py-2">Wypożyczalnia sprzętu koła naukowego</span>
-              <nav aria-label="Stopka" className="d-flex column-gap-3">
-                <Link href="/sprzet">Katalog sprzętu</Link>
-                <Link href="/wypozyczenia">Wypożyczenia</Link>
-                <Link href="/pulpit">Pulpit opiekuna</Link>
-              </nav>
-            </div>
-          </footer>
+          {/* SessionProvider: stan logowania opiekuna dla navbara i przycisków akcji. */}
+          <SessionProvider>
+            <Navbar />
+            {/* Bez klasy container: strona startowa ma sekcje na całą szerokość ekranu, więc każda
+                strona sama decyduje o swoim kontenerze (strony panelu: <div className="container py-4">).
+                flex-grow-1 dopycha stopkę do dołu ekranu przy krótkiej treści. */}
+            <main id="tresc" className="flex-grow-1">
+              {children}
+            </main>
+            <footer className="stopka small">
+              <div className="container d-flex flex-wrap align-items-center justify-content-between column-gap-4 py-2">
+                <span className="py-2">Wypożyczalnia sprzętu koła naukowego</span>
+                <nav aria-label="Stopka" className="d-flex column-gap-3">
+                  <Link href="/sprzet">Katalog sprzętu</Link>
+                  <Link href="/wypozyczenia">Wypożyczenia</Link>
+                  <Link href="/pulpit">Pulpit opiekuna</Link>
+                </nav>
+              </div>
+            </footer>
+          </SessionProvider>
         </ToastProvider>
         <BootstrapClient />
       </body>

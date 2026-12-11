@@ -150,3 +150,20 @@ export function zwrocWypozyczenie(id: number, data_zwrotu: string) {
 export function deleteWypozyczenie(id: number) {
   return request<void>(`/api/wypozyczenia/${id}`, "DELETE");
 }
+
+// ---------- Sesja opiekuna ----------
+// Ciasteczko sesji ustawia i usuwa serwer; fetch do tej samej domeny wysyła je automatycznie.
+
+export type Sesja = { zalogowany: boolean; login: string | null };
+
+export function getSesja() {
+  return request<Sesja>("/api/auth/sesja");
+}
+
+export function zaloguj(login: string, haslo: string) {
+  return request<Sesja>("/api/auth/logowanie", "POST", { login, haslo });
+}
+
+export function wyloguj() {
+  return request<void>("/api/auth/wylogowanie", "POST");
+}

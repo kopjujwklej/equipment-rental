@@ -9,6 +9,7 @@ import ErrorAlert from "@/components/ErrorAlert";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import Pagination from "@/components/Pagination";
 import StatusBadge from "@/components/StatusBadge";
+import { useSesja } from "@/components/SessionProvider";
 import { useToast } from "@/components/ToastProvider";
 import { getWypozyczenia, zwrocWypozyczenie, type ApiError, type Lista, type Wypozyczenie } from "@/lib/api-client";
 import { dniPoTerminie, dniTekst, dzisiaj, pozycjeTekst } from "@/lib/etykiety";
@@ -38,6 +39,7 @@ export default function WypozyczeniaLista() {
   const searchParams = useSearchParams();
   const filters = readFilters(searchParams);
   const { showToast } = useToast();
+  const { zalogowany } = useSesja();
   const id = useId();
 
   const [wynik, setWynik] = useState<Wynik | null>(null);
@@ -149,7 +151,8 @@ export default function WypozyczeniaLista() {
   }
 
   function renderZwrotButton(w: Wypozyczenie, className: string) {
-    if (w.status === "zwrocone") return null;
+    // Zwrot rejestruje tylko zalogowany opiekun (bez sesji API i tak odpowie 401).
+    if (w.status === "zwrocone" || !zalogowany) return null;
     // aria-label zaczyna się od widocznego tekstu „Zwróć” (komenda głosowa „kliknij Zwróć” działa),
     // a dalej mówi, KTÓRE wypożyczenie – w tabeli jest wiele takich samych przycisków.
     return (
@@ -189,9 +192,11 @@ export default function WypozyczeniaLista() {
           title="Brak wypożyczeń"
           message="Nie zarejestrowano jeszcze żadnego wydania sprzętu."
           action={
-            <Link href="/wypozyczenia/nowe" className="btn btn-primary">
-              Wydaj sprzęt
-            </Link>
+            zalogowany && (
+              <Link href="/wypozyczenia/nowe" className="btn btn-primary">
+                Wydaj sprzęt
+              </Link>
+            )
           }
         />
       );

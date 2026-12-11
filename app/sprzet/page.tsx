@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import TylkoOpiekun from "@/components/TylkoOpiekun";
 import SprzetLista from "./SprzetLista";
 
 // Strona jest komponentem serwerowym (może eksportować metadata), a lista – klienckim,
@@ -16,9 +17,11 @@ export default function SprzetPage() {
           <p className="etykieta mb-1">Katalog</p>
           <h1 className="h3 mb-0">Sprzęt</h1>
         </div>
-        <Link href="/sprzet/nowy" className="btn btn-primary">
-          Dodaj sprzęt
-        </Link>
+        <TylkoOpiekun>
+          <Link href="/sprzet/nowy" className="btn btn-primary">
+            Dodaj sprzęt
+          </Link>
+        </TylkoOpiekun>
       </div>
       {/* Komponent z useSearchParams musi być w <Suspense>, inaczej next build zgłasza błąd
           (przy budowaniu parametry z URL nie są jeszcze znane). Nagłówek wyżej renderuje się od razu.

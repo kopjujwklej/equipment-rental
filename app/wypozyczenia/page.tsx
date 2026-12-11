@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import TylkoOpiekun from "@/components/TylkoOpiekun";
 import WypozyczeniaLista from "./WypozyczeniaLista";
 
 // Ten sam układ co /sprzet: strona serwerowa (metadata), lista kliencka (filtry z URL).
@@ -15,9 +16,11 @@ export default function WypozyczeniaPage() {
           <p className="etykieta mb-1">Panel opiekuna</p>
           <h1 className="h3 mb-0">Wypożyczenia</h1>
         </div>
-        <Link href="/wypozyczenia/nowe" className="btn btn-primary">
-          Wydaj sprzęt
-        </Link>
+        <TylkoOpiekun>
+          <Link href="/wypozyczenia/nowe" className="btn btn-primary">
+            Wydaj sprzęt
+          </Link>
+        </TylkoOpiekun>
       </div>
       {/* useSearchParams wymaga <Suspense> przy next build.
           Źródło: https://nextjs.org/docs/app/api-reference/functions/use-search-params#behavior */}

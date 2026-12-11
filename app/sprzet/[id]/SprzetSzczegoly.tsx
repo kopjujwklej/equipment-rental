@@ -9,6 +9,7 @@ import EmptyState from "@/components/EmptyState";
 import ErrorAlert from "@/components/ErrorAlert";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import Pagination from "@/components/Pagination";
+import { useSesja } from "@/components/SessionProvider";
 import StatusBadge from "@/components/StatusBadge";
 import { useToast } from "@/components/ToastProvider";
 import {
@@ -33,6 +34,7 @@ type Wynik = { key: string; sprzet?: SprzetDane; historia?: Lista<Wypozyczenie>;
 export default function SprzetSzczegoly({ id }: { id: string }) {
   const router = useRouter();
   const { showToast } = useToast();
+  const { zalogowany } = useSesja();
 
   // Id z adresu to tekst. Niepoprawne (np. "abc", "-1") od razu traktujemy jak „nie znaleziono”,
   // bez wysyłania żądania, na które API i tak odpowiedziałoby 400.
@@ -236,38 +238,41 @@ export default function SprzetSzczegoly({ id }: { id: string }) {
           </div>
         </div>
 
-        <div>
-          <div className="d-flex flex-wrap gap-2">
-            {s.dostepny ? (
-              <Link href={`/wypozyczenia/nowe?sprzetId=${s.id}`} className="btn btn-primary">
-                Wypożycz
+        {/* Akcje zmieniające dane – tylko dla zalogowanego opiekuna. */}
+        {zalogowany && (
+          <div>
+            <div className="d-flex flex-wrap gap-2">
+              {s.dostepny ? (
+                <Link href={`/wypozyczenia/nowe?sprzetId=${s.id}`} className="btn btn-primary">
+                  Wypożycz
+                </Link>
+              ) : (
+                // Link nie ma stanu „wyłączony”, więc dla niedostępnego sprzętu pokazujemy
+                // wyłączony przycisk, a aria-describedby łączy go z wyjaśnieniem pod spodem.
+                <button type="button" className="btn btn-outline-secondary" disabled aria-describedby="powod-niedostepnosci">
+                  Wypożycz
+                </button>
+              )}
+              {aktywne && (
+                <button type="button" className="btn btn-primary" onClick={() => setConfirm("zwrot")}>
+                  Zwróć
+                </button>
+              )}
+              <Link href={`/sprzet/${s.id}/edycja`} className="btn btn-outline-secondary">
+                Edytuj
               </Link>
-            ) : (
-              // Link nie ma stanu „wyłączony”, więc dla niedostępnego sprzętu pokazujemy
-              // wyłączony przycisk, a aria-describedby łączy go z wyjaśnieniem pod spodem.
-              <button type="button" className="btn btn-outline-secondary" disabled aria-describedby="powod-niedostepnosci">
-                Wypożycz
+              {/* Akcja niszcząca: czerwona i odsunięta od pozostałych. */}
+              <button type="button" className="btn btn-outline-danger ms-sm-2" onClick={() => setConfirm("usun")}>
+                Usuń
               </button>
+            </div>
+            {powodNiedostepnosci && (
+              <p id="powod-niedostepnosci" className="small text-body-secondary mb-0 mt-2">
+                {powodNiedostepnosci}
+              </p>
             )}
-            {aktywne && (
-              <button type="button" className="btn btn-primary" onClick={() => setConfirm("zwrot")}>
-                Zwróć
-              </button>
-            )}
-            <Link href={`/sprzet/${s.id}/edycja`} className="btn btn-outline-secondary">
-              Edytuj
-            </Link>
-            {/* Akcja niszcząca: czerwona i odsunięta od pozostałych. */}
-            <button type="button" className="btn btn-outline-danger ms-sm-2" onClick={() => setConfirm("usun")}>
-              Usuń
-            </button>
           </div>
-          {powodNiedostepnosci && (
-            <p id="powod-niedostepnosci" className="small text-body-secondary mb-0 mt-2">
-              {powodNiedostepnosci}
-            </p>
-          )}
-        </div>
+        )}
       </div>
 
       {deleteError && (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import TylkoOpiekun from "@/components/TylkoOpiekun";
 import Pulpit from "./Pulpit";
 
 export const metadata: Metadata = { title: "Pulpit" };
@@ -14,14 +15,16 @@ export default function PulpitPage() {
           <p className="etykieta mb-1">Panel opiekuna</p>
           <h1 className="h3 mb-0">Pulpit</h1>
         </div>
-        <div className="d-flex flex-wrap gap-2">
-          <Link href="/sprzet/nowy" className="btn btn-outline-primary">
-            Dodaj sprzęt
-          </Link>
-          <Link href="/wypozyczenia/nowe" className="btn btn-primary">
-            Wydaj sprzęt
-          </Link>
-        </div>
+        <TylkoOpiekun>
+          <div className="d-flex flex-wrap gap-2">
+            <Link href="/sprzet/nowy" className="btn btn-outline-primary">
+              Dodaj sprzęt
+            </Link>
+            <Link href="/wypozyczenia/nowe" className="btn btn-primary">
+              Wydaj sprzęt
+            </Link>
+          </div>
+        </TylkoOpiekun>
       </div>
       <Pulpit />
     </div>

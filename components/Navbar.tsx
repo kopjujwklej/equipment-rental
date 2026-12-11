@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useSesja } from "@/components/SessionProvider";
+import { useToast } from "@/components/ToastProvider";
+import { wyloguj, type ApiError } from "@/lib/api-client";
 
 // Struktura navbara wg dokumentacji Bootstrapa: https://getbootstrap.com/docs/5.3/components/navbar/
 // Strona startowa „/” nie ma osobnego linku – prowadzi do niej logo (konwencja większości stron).
@@ -21,6 +24,28 @@ function isActive(pathname: string, href: string): boolean {
 export default function Navbar() {
   // usePathname to hook działający tylko w komponencie klienckim – stąd "use client".
   const pathname = usePathname();
+  const router = useRouter();
+  const { showToast } = useToast();
+  const { zalogowany, login, sprawdzono, ustawSesje } = useSesja();
+  const [wylogowywanie, setWylogowywanie] = useState(false);
+
+  async function handleWyloguj() {
+    setWylogowywanie(true);
+    try {
+      await wyloguj();
+      ustawSesje({ zalogowany: false, login: null });
+      showToast("Wylogowano");
+      // Formularze (dodawanie, edycja, wydanie) są tylko dla opiekuna – wychodzimy z nich na listę.
+      // Na pozostałych stronach zostajemy, znikają tylko przyciski akcji.
+      if (pathname === "/sprzet/nowy" || pathname === "/wypozyczenia/nowe" || pathname.endsWith("/edycja")) {
+        router.push("/sprzet");
+      }
+    } catch (error) {
+      showToast((error as ApiError).message, "danger");
+    } finally {
+      setWylogowywanie(false);
+    }
+  }
 
   // next/link zmienia stronę bez przeładowania, więc rozwinięte menu na telefonie
   // zostałoby otwarte. Po każdej zmianie ścieżki zwijamy je ręcznie: Bootstrap
@@ -73,6 +98,27 @@ export default function Navbar() {
                 </li>
               );
             })}
+            {/* Logowanie / wylogowanie. Do czasu odpowiedzi z /api/auth/sesja nie pokazujemy żadnego
+                z przycisków – inaczej zalogowany opiekun widziałby przez chwilę „Zaloguj”. */}
+            {sprawdzono && !zalogowany && (
+              <li className="nav-item">
+                <Link
+                  className={isActive(pathname, "/logowanie") ? "nav-link active" : "nav-link"}
+                  href="/logowanie"
+                  aria-current={isActive(pathname, "/logowanie") ? "page" : undefined}
+                >
+                  Zaloguj
+                </Link>
+              </li>
+            )}
+            {zalogowany && (
+              <li className="nav-item d-flex align-items-center">
+                <span className="navbar-text small me-2 d-none d-lg-inline">{login}</span>
+                <button type="button" className="btn btn-link nav-link" onClick={handleWyloguj} disabled={wylogowywanie}>
+                  Wyloguj
+                </button>
+              </li>
+            )}
           </ul>
         </div>
       </div>

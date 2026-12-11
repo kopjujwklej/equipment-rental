@@ -9,6 +9,7 @@ import ErrorAlert from "@/components/ErrorAlert";
 import FilterBar, { type FilterKey, type FilterValues } from "@/components/FilterBar";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import Pagination from "@/components/Pagination";
+import { useSesja } from "@/components/SessionProvider";
 import { getSprzetList, type Lista, type Sprzet, type SprzetQuery } from "@/lib/api-client";
 import { etykietaKategorii } from "@/lib/etykiety";
 import { KATEGORIE, SORTOWANIE_SPRZETU, STANY } from "@/lib/validation";
@@ -43,6 +44,7 @@ export default function SprzetLista() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const filters = readFilters(searchParams);
+  const { zalogowany } = useSesja();
 
   const [wynik, setWynik] = useState<Wynik | null>(null);
   // Zwiększenie licznika = „pobierz jeszcze raz” (przycisk „Spróbuj ponownie”).
@@ -135,11 +137,13 @@ export default function SprzetLista() {
       ) : (
         <EmptyState
           title="Brak sprzętu"
-          message="Dodaj pierwszy sprzęt koła naukowego."
+          message={zalogowany ? "Dodaj pierwszy sprzęt koła naukowego." : "Opiekun nie dodał jeszcze żadnego sprzętu."}
           action={
-            <Link href="/sprzet/nowy" className="btn btn-primary">
-              Dodaj sprzęt
-            </Link>
+            zalogowany && (
+              <Link href="/sprzet/nowy" className="btn btn-primary">
+                Dodaj sprzęt
+              </Link>
+            )
           }
         />
       );

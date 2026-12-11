@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import DostepnoscBadge from "@/components/DostepnoscBadge";
 import EmptyState from "@/components/EmptyState";
+import { useSesja } from "@/components/SessionProvider";
 import ErrorAlert from "@/components/ErrorAlert";
 import { getSprzetList, type Sprzet } from "@/lib/api-client";
 import { etykietaKategorii } from "@/lib/etykiety";
@@ -26,6 +27,7 @@ type Dane = {
 type Wynik = { key: number; dane?: Dane; error?: string };
 
 export default function StronaStartowa() {
+  const { zalogowany } = useSesja();
   const [wynik, setWynik] = useState<Wynik | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const loading = wynik?.key !== reloadKey;
@@ -242,9 +244,11 @@ export default function StronaStartowa() {
           title="Ewidencja jest pusta"
           message="Opiekun nie dodał jeszcze żadnego sprzętu."
           action={
-            <Link href="/sprzet/nowy" className="btn btn-primary">
-              Dodaj sprzęt
-            </Link>
+            zalogowany && (
+              <Link href="/sprzet/nowy" className="btn btn-primary">
+                Dodaj sprzęt
+              </Link>
+            )
           }
         />
       );
