@@ -24,12 +24,13 @@ co jest dostępne i kto przekroczył termin zwrotu, oraz blokuje ponowne wydanie
 
 | Nazwa | Wersja | Kategoria | Rola w projekcie | Wykorzystane elementy |
 |---|---|---|---|---|
-| Next.js | 16.4.6 | A – aplikacja | aplikacja webowa i API REST | App Router, Route Handlers (`app/api/**/route.ts`), segmenty dynamiczne `[id]`, `NextResponse` |
-| Bootstrap | 5.3.9 | B – UI | wygląd i responsywność interfejsu | siatka (`row`/`col-*`), Navbar, karty, tabele (`table-responsive`), formularze z walidacją (`is-invalid`, `invalid-feedback`), odznaki, Modal, Toast, Pagination, placeholdery, klasy `d-none`/`d-md-block`, własny motyw przez zmienne `--bs-*` (`app/theme.css`), `bootstrap.bundle` (JS) |
-| Playwright | | C – testy | _(część 3)_ | |
+| Next.js | 16.4.6 | A – aplikacja | aplikacja webowa, routing i API REST | App Router (`app/`), strony serwerowe i komponenty klienckie (`"use client"`), segmenty dynamiczne `[id]` (`params` jako `Promise`), Route Handlers (`app/api/**/route.ts`) z `NextResponse` i ciasteczkami, `proxy.ts` (ochrona stron i API), `metadata` i szablon tytułu, `not-found.tsx` / `error.tsx`, `next/link`, `useRouter` / `usePathname` / `useSearchParams` z `<Suspense>`, `next/font` (IBM Plex), `headers()` w `next.config.ts` (nagłówki bezpieczeństwa), `serverExternalPackages`, `output: "standalone"` (Docker) |
+| Bootstrap | 5.3.9 | B – UI | wygląd i responsywność interfejsu | siatka (`row`/`col-*`), Navbar z collapse, karty, tabele (`table-responsive`), formularze z walidacją (`is-invalid`, `invalid-feedback`), odznaki, breadcrumb, alerty, Modal, Toast, Pagination, spinnery, klasy `d-none`/`d-md-block`, `stretched-link`, `visually-hidden`, własny motyw przez zmienne `--bs-*` (`app/theme.css`), `bootstrap.bundle` (JS: Modal, Toast, Collapse) |
+| Playwright | 1.65.2 | C – testy | testy E2E interfejsu i testy API | `test` / `expect`, lokatory `getByRole` / `getByLabel` / `getByText`, fixture `page` (przeglądarka) i `request` (testy API bez przeglądarki), `webServer` (build + start wersji produkcyjnej z osobną bazą), `globalSetup` (seed i logowanie przez API), `storageState` (sesja opiekuna), `test.use` (testy bez sesji), `test.describe`, trace i zrzut przy błędzie, reporter HTML, uruchamianie na GitHub Actions |
 
-Biblioteki pomocnicze: `better-sqlite3` (baza SQLite), `zod` 4 (walidacja danych i parametrów),
-`jose` 6 (podpisany token sesji opiekuna – standardowy JWT HS256 z datą ważności, bez własnej kryptografii
+Biblioteki pomocnicze: React 19.3.1 (komponenty, hooki, kontekst), TypeScript 5.9.3, `better-sqlite3` 12.11.1
+(baza SQLite), `zod` 4.6.7 (walidacja danych i parametrów – te same schematy na serwerze i w formularzach),
+`jose` 6.3.1 (podpisany token sesji opiekuna – standardowy JWT HS256 z datą ważności, bez własnej kryptografii
 i bez dodatkowych zależności). Hash hasła liczy wbudowany w Node.js `crypto.scrypt`, bez dodatkowej biblioteki.
 
 Katalog `.claude/skills/` zawiera zewnętrzne skille do Claude Code (pomoc przy projektowaniu interfejsu).
@@ -39,6 +40,8 @@ Nie są częścią kodu aplikacji i aplikacja ich nie uruchamia.
 
 - Node.js 20.9+ (zalecany 22, patrz `.nvmrc`)
 - npm
+- do testów: przeglądarka Chromium dla Playwrighta (`npx playwright install chromium`)
+- opcjonalnie: Docker z Docker Compose – zamiast Node.js na komputerze (patrz [Docker](#docker))
 
 ## 4. Instalacja i uruchomienie
 
@@ -283,7 +286,7 @@ zwykłym `npm audit fix` (zmiana tylko w `package-lock.json`, bez `--force` i be
 
 ## 8. Zrzuty ekranu
 
-Zrzuty wykonane na danych z `npm run seed`.
+Zrzuty wykonane na danych z `npm run seed`, jako zalogowany opiekun (widoczne przyciski akcji i „Wyloguj”).
 
 **Lista sprzętu** (1280 px)
 
@@ -293,6 +296,6 @@ Zrzuty wykonane na danych z `npm run seed`.
 
 ![Szczegóły sprzętu z aktywnym wypożyczeniem i historią](docs/screenshots/02-szczegoly-sprzetu.png)
 
-**Pulpit na telefonie** (375 px)
+**Pulpit na telefonie** (375 px) – zwinięte menu, kafelki w dwóch kolumnach, lista przeterminowanych
 
-![Pulpit na telefonie: kafelki w dwóch kolumnach i lista przeterminowanych](docs/screenshots/03-pulpit-telefon.png)
+![Pulpit na telefonie: zwinięte menu, kafelki w dwóch kolumnach i lista przeterminowanych](docs/screenshots/03-pulpit-telefon.png)
